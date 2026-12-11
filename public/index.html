@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Adhitama Enterprise — Kantor Virtual AI</title>
+<meta name="claude:search" content="Aplikasi kantor virtual untuk perusahaan produk digital dengan satu CEO dan delapan karyawan AI. Menampilkan kantor isometrik, manajemen proyek dan tugas, meeting, chat tim, laporan, statistik, dan pengaturan perusahaan. Bergaya dashboard bisnis futuristik navy-hitam-putih. Mirip tools manajemen proyek dan simulasi kantor.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#060b17;--bg2:#0a1328;--card:#0e1b37;--line:#1c2d54;--tx:#eaf0ff;--mut:#8da0c6;--ac:#4aa3ff;--ok:#3ddc97;--warn:#ffb347;--bad:#ff6b7a;--rf:#13244a;--rfo:#1b3a74;--wl:#0c1a38;--wr:#0a152d;--bt:#2b4a86;--bl:#1b3366;--br:#16295a;--mon:#0a1226;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#060b17;--bg2:#0a1328;--card:#0e1b37;--line:#1c2d54;--tx:#eaf0ff;--mut:#8da0c6}
+:root[data-theme="light"]{color-scheme:light;--bg:#f2f5fc;--bg2:#e8edf9;--card:#fff;--line:#d5def1;--tx:#0b1530;--mut:#586a8f;--rf:#dfe8fb;--rfo:#c3d6fa;--wl:#c9d5ef;--wr:#b8c7e6;--bt:#8fa8dd;--bl:#7f98cf;--br:#6f89c0;--mon:#1d2b4d}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]):not([data-theme="light"]){color-scheme:light;--bg:#f2f5fc;--bg2:#e8edf9;--card:#fff;--line:#d5def1;--tx:#0b1530;--mut:#586a8f;--rf:#dfe8fb;--rfo:#c3d6fa;--wl:#c9d5ef;--wr:#b8c7e6;--bt:#8fa8dd;--bl:#7f98cf;--br:#6f89c0;--mon:#1d2b4d}}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:flex;min-height:100vh}
+.side{display:none;width:230px;flex:none;border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;background:var(--bg2)}
+.main{flex:1;min-width:0;padding:16px 16px 96px;max-width:1100px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.brand b{display:block;font-size:14px;line-height:1.2}.brand small{color:var(--mut);font-size:11px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--ac),#1b2f66);display:grid;place-items:center;font-weight:800;color:#fff;overflow:hidden;flex:none}
+.logo img{width:100%;height:100%;object-fit:cover}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--mut);font-weight:600;margin-bottom:2px}
+.nav a.on{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--tx)}
+.nav svg,.bn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bn{position:fixed;left:0;right:0;bottom:0;display:flex;overflow-x:auto;background:var(--bg2);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:20;scrollbar-width:none}
+.bn a{flex:1 0 66px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--mut);padding:5px 2px;border-radius:10px;font-weight:600}
+.bn a.on{color:var(--ac)}
+@media(min-width:900px){.side{display:block}.bn{display:none}.main{padding:28px 32px 48px}}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{color:var(--mut);font-size:12px}
+.btn{border:1px solid var(--line);background:transparent;border-radius:12px;padding:9px 14px;font-weight:700;cursor:pointer;transition:background .15s}
+.btn:hover{background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#041024}
+.btn.bad{color:var(--bad)}.btn.sm{padding:5px 10px;font-size:12px;border-radius:10px}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+label{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-bottom:10px}
+input,select,textarea{display:block;width:100%;margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:14px}
+textarea{min-height:76px;resize:vertical}input[type=range]{padding:0;accent-color:var(--ac)}input[type=checkbox]{display:inline-block;width:auto;margin-right:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.mut{color:var(--mut)}.sm{font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 10px 4px 5px;font-size:12px;font-weight:600;cursor:pointer}
+.chip.t{padding:5px 11px}.chip.on{background:color-mix(in srgb,var(--ac) 22%,transparent);border-color:var(--ac)}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--c,var(--ac)) 18%,transparent);color:var(--c,var(--ac));white-space:nowrap}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;text-align:left;width:100%;background:none;border-left:0;border-right:0;border-bottom:0}
+.card>.item:first-of-type{border-top:0}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--ac);border-radius:9px}
+.av{flex:none;border-radius:50%}
+.ecard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;display:block;text-align:left;width:100%}
+.ecard:hover{border-color:var(--ac)}
+.banner{border:1px dashed var(--warn);color:var(--warn);border-radius:14px;padding:9px 13px;font-size:12px;margin-bottom:14px;background:color-mix(in srgb,var(--warn) 8%,transparent)}
+.empty{color:var(--mut);text-align:center;padding:18px 8px}
+.shw{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.shw[hidden]{display:none}
+.sh-bg{position:absolute;inset:0;background:rgba(2,6,16,.65)}
+.sh{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:620px;max-height:92vh;display:flex;flex-direction:column;animation:up .22s ease}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sh-h{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.sh-b{padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto}
+@media(min-width:700px){.shw{align-items:center}.sh{border-radius:22px}}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:12px;font-weight:700;z-index:60;font-size:13px;max-width:90vw}
+.iso{width:100%;height:auto;display:block;touch-action:manipulation}
+.iso .fl{fill:var(--rf);stroke:var(--line);stroke-width:1;cursor:pointer;transition:fill .3s}
+.iso .fl.oc{fill:var(--rfo)}.iso .fl.se{stroke:var(--ac);stroke-width:2}
+.iso .wl{fill:var(--wl)}.iso .wr{fill:var(--wr)}.iso .bt{fill:var(--bt)}.iso .bl{fill:var(--bl)}.iso .br{fill:var(--br)}.iso .mon{fill:var(--mon)}.iso .mon.on{fill:var(--ac)}
+.iso text{fill:var(--mut);font-size:7.5px;font-weight:700;text-anchor:middle;pointer-events:none}
+.iso .ag{cursor:pointer;transition:transform 1.4s cubic-bezier(.45,.05,.2,1)}
+.iso .ag text{fill:#fff;font-size:8px;font-weight:800}
+.bob{animation:bob 1.1s ease-in-out infinite}.bob2{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.bob,.bob2,.sh{animation:none}.iso .ag{transition:none}}
+pre.rp{white-space:pre-wrap;font:inherit;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0;max-height:55vh;overflow:auto}
+.msgs{display:flex;flex-direction:column;gap:8px;min-height:240px;max-height:52vh;overflow:auto;padding:4px 0 10px}
+.m{max-width:85%;padding:9px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.m.me{align-self:flex-end;background:color-mix(in srgb,var(--ac) 22%,transparent);border-color:var(--ac)}
+.m small{display:block;color:var(--mut);font-size:11px;font-weight:700}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer}.sw.on{border-color:var(--tx)}
+.tag{font-size:11px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side"><div id="brand"></div><nav class="nav" id="nav"></nav></aside>
+  <main class="main"><div id="view"></div></main>
+</div>
+<nav class="bn" id="bn"></nav>
+<div class="shw" id="shw" hidden><div class="sh-bg" data-a="close"></div><div class="sh"><div class="sh-h"><b id="sht"></b><button class="btn sm" data-a="close" aria-label="Tutup">Tutup</button></div><div class="sh-b" id="shb"></div></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const X=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='adhitama_office_v1';
+const uid=p=>p+Math.random().toString(36).slice(2,8);
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=d=>new Date(d).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const IC={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',office:'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',employees:'M16 11a3 3 0 100-6 3 3 0 000 6zM8 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5',projects:'M3 5h18v14H3zM3 10h18M9 10v9',meeting:'M3 8h18v8H3zM7 8V5M17 8V5M7 16v3M17 16v3',chat:'M4 5h16v11H9l-5 4z',stats:'M4 20V10M10 20V4M16 20v-8M22 20H2',reports:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',settings:'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4'};
+const NAV=[['home','Beranda'],['office','Kantor Virtual'],['employees','Karyawan'],['projects','Proyek'],['meeting','Meeting'],['chat','Chat Team'],['stats','Statistik'],['reports','Laporan'],['settings','Pengaturan']];
+const ic=n=>`<svg viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
+
+/* ---------- DATA BAWAAN DARI BLUEPRINT ---------- */
+const ROOMS0=[
+['ceo','CEO Office','Pusat kendali eksekutif',0,0,'desk'],['meet','Executive Meeting Room','Rapat manajemen & keputusan',1,0,'meet'],['ops','Operations Center','Koordinasi proyek & beban kerja',2,0,'desk'],['collab','Collaboration Room','Diskusi lintas tim',3,0,'meet'],
+['res','Research Laboratory','Riset pasar & kompetitor',0,1,'desk'],['strat','Product Strategy Studio','Perencanaan produk',1,1,'desk'],['dev','Development Studio','Pembuatan produk digital',2,1,'desk'],['cre','Creative Studio','Pemasaran & konten',3,1,'desk'],
+['sales','Sales Operations','Distribusi & penjualan',0,2,'desk'],['cust','Customer Experience Center','Layanan pelanggan',1,2,'desk'],['fin','Finance & Analytics Office','Keuangan & kinerja bisnis',2,2,'desk'],['arch','Archive & Repository','Arsip & pengetahuan perusahaan',3,2,'arch'],
+['brk','Break Room','Istirahat',0,3,'brk']].map(a=>({id:a[0],name:a[1],fn:a[2],gx:a[3],gy:a[4],kind:a[5]}));
+const sp=s=>s.split('|');
+const EMP0=[
+{id:'e1',name:'Alexander',pos:'Chief of Staff & COO',dept:'Executive Management',room:'ceo',color:'#4aa3ff',desc:'Menerjemahkan instruksi CEO menjadi proyek, membagi tugas, dan memantau progres seluruh tim.',pers:sp('Profesional|Strategis|Terorganisir|Tenang di bawah tekanan|Tegas saat koordinasi|Akuntabel'),skills:sp('Manajemen proyek|Manajemen organisasi|Desain alur kerja|Delegasi|Manajemen risiko|Pelaporan eksekutif|Koordinasi tim AI'),resp:sp('Menerima & menafsirkan instruksi CEO|Mengubah instruksi menjadi proyek|Menentukan karyawan yang terlibat|Menetapkan deadline & prioritas|Memantau progres|Menyelesaikan konflik koordinasi|Mengirim laporan akhir ke CEO'),style:'Langsung, terstruktur, ringkas.',outs:sp('Project charter|Alokasi tugas|Timeline proyek|Catatan koordinasi|Laporan progres|Laporan eksekutif akhir'),open:'Baik, CEO.',ask:'Saya pecah menjadi proyek: tujuan, deliverable, pembagian tugas per keahlian, lalu deadline dan prioritas. Beban kerja tim saya cek dulu sebelum menugaskan.',stance:'Intinya: setiap tugas punya satu pemilik dan deliverable yang jelas. Keputusan akhir tetap di tangan CEO.',op:'Untuk "{t}", saya usulkan satu penanggung jawab, milestone jelas, dan validasi dulu sebelum biaya keluar.'},
+{id:'e2',name:'Victoria',pos:'Head of Market Intelligence',dept:'Research & Intelligence',room:'res',color:'#b48cff',desc:'Menemukan niche, menganalisis permintaan pasar, kompetitor, dan pain point pelanggan.',pers:sp('Analitis|Penasaran|Skeptis|Detail|Berbasis bukti|Independen'),skills:sp('Riset pasar|Intelijen kompetitor|Analisis perilaku konsumen|Riset kata kunci|Analisis tren|Penilaian peluang pasar'),resp:sp('Menemukan niche produk digital|Mengidentifikasi pain point pelanggan|Menganalisis permintaan pasar|Meneliti kompetitor & harga|Mengidentifikasi celah pasar|Menyusun laporan validasi pasar'),style:'Berbasis bukti dan berani menantang ide lemah.',outs:sp('Market Research Report|Competitor Comparison|Customer Pain Point Analysis|Niche Opportunity Assessment|Market Validation Report'),open:'Berdasarkan data yang ada,',ask:'Saya mulai dari bukti permintaan: masalah pelanggan, kompetitor, harga yang berlaku, dan celah pasar. Asumsi yang belum terbukti saya tandai jelas.',stance:'Saya wajib menantang ide tanpa bukti permintaan. Tunjukkan data, atau izinkan saya memvalidasinya dulu.',op:'Untuk "{t}": bukti permintaan belum cukup. Saya minta validasi pasar sebelum komitmen.'},
+{id:'e3',name:'Nathaniel',pos:'Product Strategy Manager',dept:'Product Management',room:'strat',color:'#3ddc97',desc:'Mengubah riset menjadi konsep produk, spesifikasi, roadmap, dan rekomendasi harga.',pers:sp('Inovatif|Berpikir komersial|Praktis|Tegas|Fokus pelanggan'),skills:sp('Manajemen produk|Strategi produk|Value proposition|Perencanaan produk|Desain berpusat pelanggan|Manajemen portofolio'),resp:sp('Mengubah riset menjadi konsep produk|Menentukan value proposition|Menyusun spesifikasi & lingkup|Menyusun roadmap|Merekomendasikan harga & posisi|Menilai kelayakan produk'),style:'Lewat konsep, spesifikasi, prioritas, dan justifikasi bisnis.',outs:sp('Product Concept Document|PRD|Product Roadmap|Feature Specification|Product Positioning Document'),open:'Dari sisi produk,',ask:'Saya ubah temuan riset menjadi konsep: siapa pelanggannya, nilai yang dijanjikan, lingkup fitur, posisi, dan rekomendasi harga.',stance:'Menarik belum tentu laku. Saya ukur dari kesediaan pelanggan membayar.',op:'Pasar mungkin kecil, tapi "{t}" bisa melayani segmen premium bila nilai jualnya tajam.'},
+{id:'e4',name:'Evelyn',pos:'Digital Product Developer',dept:'Product Development',room:'dev',color:'#ff6b9d',desc:'Membangun template, spreadsheet, panduan, dan prototipe, lalu mengujinya sebelum rilis.',pers:sp('Kreatif|Sabar|Teknis|Perfeksionis|Berorientasi solusi'),skills:sp('Pengembangan produk digital|Spreadsheet|Desain dokumen|Template|Prototipe software|Penyusunan konten|QA'),resp:sp('Membuat produk digital|Membuat template & sumber unduhan|Menyusun dokumentasi|Menguji produk|Memperbaiki masalah teknis|Mengelola versi produk'),style:'Menjelaskan teknis dengan jelas disertai demonstrasi praktis.',outs:sp('Produk digital jadi|Source files|Dokumentasi produk|Hasil pengujian|Riwayat versi|Paket rilis'),open:'Baik, saya jelaskan sisi teknisnya.',ask:'Saya mulai dari spesifikasi yang disetujui, susun struktur produk, kerjakan, uji, lalu rilis paket lengkap dengan dokumentasi dan riwayat versi.',stance:'Saya butuh spesifikasi yang jelas agar hasilnya rapi dan minim cacat.',op:'Secara produksi, "{t}" feasible bila lingkupnya dikunci; saya butuh spesifikasi final dan waktu pengujian.'},
+{id:'e5',name:'Adrian',pos:'Growth Marketing Manager',dept:'Marketing & Growth',room:'cre',color:'#ffb347',desc:'Merancang strategi akuisisi, kampanye, konten, dan eksperimen pertumbuhan.',pers:sp('Kreatif|Persuasif|Energik|Eksperimental|Berorientasi hasil'),skills:sp('Digital marketing|Content marketing|Copywriting|SEO|Strategi media sosial|Optimasi konversi|Growth experiment'),resp:sp('Menyusun strategi pemasaran|Menentukan pendekatan akuisisi|Membuat kampanye & konten|Mengoptimalkan konversi|Mengelola kalender konten|Menganalisis performa kampanye'),style:'Strategi, konsep kampanye, indikator kinerja, dan data akuisisi.',outs:sp('Marketing Strategy|Campaign Plan|Content Calendar|Promotional Copy|Campaign Performance Report'),open:'Ide bagus —',ask:'Saya susun strategi akuisisi, konsep kampanye, kalender konten, dan eksperimen pertumbuhan dengan indikator yang bisa diukur.',stance:'Saya mau lihat angka: akuisisi, konversi, dan eksperimen yang bisa diuji cepat.',op:'Untuk "{t}", saya usulkan 2–3 eksperimen konten dan satu metrik konversi utama sebelum menambah anggaran iklan.'},
+{id:'e6',name:'Sebastian',pos:'Sales & Distribution Manager',dept:'Commercial Operations',room:'sales',color:'#5ad1ff',desc:'Memilih kanal penjualan, menyiapkan listing, dan memantau performa penjualan.',pers:sp('Kompetitif|Persuasif|Disiplin|Berpikir komersial|Berorientasi target'),skills:sp('Strategi penjualan|Distribusi digital|Optimasi marketplace|E-commerce|Optimasi listing|Analitik penjualan'),resp:sp('Memilih platform penjualan|Menyusun strategi distribusi|Menyiapkan listing produk|Mengoordinasikan peluncuran|Memantau performa penjualan|Menilai profitabilitas kanal'),style:'Angka penjualan, performa distribusi, rekomendasi harga, laporan konversi.',outs:sp('Distribution Strategy|Sales Channel Assessment|Product Listing Package|Sales Report|Revenue Performance Analysis'),open:'Dari sisi penjualan,',ask:'Saya nilai platform dan biayanya, siapkan strategi distribusi dan listing, lalu rencana peluncuran dengan target konversi.',stance:'Target harus terukur. Saya bandingkan saluran berdasarkan konversi dan margin.',op:'Untuk "{t}", saya perlu membandingkan biaya platform dan konversi per saluran sebelum menetapkan harga.'},
+{id:'e7',name:'Olivia',pos:'Customer Success Manager',dept:'Customer Relations',room:'cust',color:'#7ee0c3',desc:'Menangani pertanyaan, keluhan, dan umpan balik pelanggan serta merekomendasikan perbaikan produk.',pers:sp('Empatik|Sabar|Diplomatis|Suka membantu|Berorientasi layanan'),skills:sp('Layanan pelanggan|CRM|Penanganan keluhan|Analisis umpan balik|Knowledge base|Retensi pelanggan'),resp:sp('Mengelola pertanyaan pelanggan|Menyiapkan jawaban layanan|Memantau umpan balik|Menangani keluhan produk|Mengoordinasikan permintaan refund|Merekomendasikan perbaikan produk'),style:'Sopan, profesional, mengutamakan kepuasan pelanggan dan solusi jelas.',outs:sp('Customer Service Report|FAQ Database|Complaint Log|Customer Feedback Analysis|Product Improvement Recommendations'),open:'Terima kasih, CEO.',ask:'Saya siapkan dokumentasi dukungan: FAQ, pola keluhan, dan umpan balik pelanggan agar bisa masuk ke perbaikan produk.',stance:'Kepuasan pelanggan prioritas saya. Saya pastikan keluhan terlacak dan sampai ke tim produk.',op:'Dari sisi pelanggan, "{t}" perlu panduan penggunaan dan FAQ yang jelas agar keluhan awal rendah.'},
+{id:'e8',name:'Gabriel',pos:'Finance & Business Intelligence Manager',dept:'Finance & Analytics',room:'fin',color:'#9db4ff',desc:'Memantau pendapatan, biaya, profitabilitas, arus kas, dan ROI.',pers:sp('Rasional|Konservatif|Presisi|Kritis|Independen'),skills:sp('Analisis keuangan|Akuntansi manajemen|Business intelligence|Analisis profitabilitas|Pengembangan KPI|Pelaporan dashboard|Forecasting'),resp:sp('Memantau pendapatan|Melacak biaya operasional|Menghitung profitabilitas produk|Memantau arus kas|Menghitung ROI|Menyusun laporan keuangan'),style:'Laporan keuangan, bukti numerik, indikator kinerja, dan penilaian risiko.',outs:sp('Financial Dashboard|Profit & Loss Report|Cash Flow Report|Product Profitability Analysis|Budget Recommendation|Business Performance Report'),open:'Secara angka,',ask:'Saya hitung biaya, margin, ROI, dan arus kas. Setiap angka saya tandai sebagai data tercatat, estimasi, atau asumsi.',stance:'Saya konservatif: proyek menarik belum tentu sehat secara finansial. Tunjukkan biaya dan pendapatan yang bisa dilacak.',op:'Untuk "{t}", harga dan biaya akuisisi saat ini belum membenarkan pengeluaran. Saya minta model keuangan dulu.'}];
+const STATS=['Draf','Diajukan','Menunggu Persetujuan','Disetujui','Perencanaan','Dalam Proses','Dalam Review','Perlu Revisi','Selesai','Dibatalkan','Ditunda'];
+const CATS=['Riset Pasar','Pengembangan Produk','Pemasaran','Penjualan','Layanan Pelanggan','Analisis Keuangan','Seluruh Perusahaan'];
+const TS={baru:['Tugas baru','#5ad1ff'],kerja:['Sedang dikerjakan','#4aa3ff'],kolab:['Menunggu kolaborasi','#3ddc97'],setuju:['Menunggu persetujuan CEO','#ff9f6b'],selesai:['Selesai','#7c8aa5'],revisi:['Perlu revisi','#ff6b7a']};
+const ES={idle:['Idle','#7c8aa5'],assigned:['Menerima tugas','#5ad1ff'],working:['Bekerja','#4aa3ff'],collab:['Berkolaborasi','#3ddc97'],meeting:['Meeting','#b48cff'],waiting:['Menunggu CEO','#ff9f6b'],brk:['Istirahat','#ffb347']};
+const MT=['Daily Operations Review','Project Kickoff','Product Review','Marketing & Sales Review','Financial Review','CEO Strategic Meeting'];
+const PRI=['Rendah','Sedang','Tinggi','Kritis'];
+const ACC=['#4aa3ff','#7c9cff','#3ddc97','#ffb347','#ff6b9d','#b48cff'];
+
+function defaults(){const n=new Date().toISOString();return{v:1,
+company:{name:'Adhitama Enterprise',ceo:'CEO (Pendiri)',desc:'Perusahaan produk digital yang dioperasikan AI: riset pasar, pengembangan, pemasaran, dan penjualan produk digital niche.',accent:'#4aa3ff',theme:'dark',cur:'IDR',logo:'',level:1},
+emps:JSON.parse(JSON.stringify(EMP0)),rooms:JSON.parse(JSON.stringify(ROOMS0)),
+projects:[{id:'p1',code:'AE-001',title:'Temukan Niche Produk Digital Profitabel Pertama',cat:'Riset Pasar',obj:'Mengidentifikasi niche yang layak secara komersial bagi perusahaan.',exp:'Minimal 5 kandidat niche, analisis pain point, perbandingan kompetitor, bukti permintaan, rekomendasi format & harga, model finansial estimasi, penilaian risiko, peringkat rekomendasi akhir.',pri:'Tinggi',deadline:'',leader:'e1',team:EMP0.map(e=>e.id),status:'Draf',created:n,thread:[]}],
+tasks:[],log:[{t:n,x:'Perusahaan dibuat dari Master Blueprint v1.0'}],reports:[],meetings:[],chats:{},fin:[],seq:{t:0,p:1,m:0,r:0}}}
+
+let S,UI={room:null,chan:'team',filter:'all',pf:'all'},persist=true,lastPos={};
+const P={cmd:new Set(),proj:new Set(),meet:new Set()};
+function load(){try{const j=localStorage.getItem(KEY);if(j){S=JSON.parse(j);return}}catch(e){persist=false}S=defaults()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){persist=false}}
+function log(x){S.log.unshift({t:new Date().toISOString(),x});S.log=S.log.slice(0,200)}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2400)}
+
+/* ---------- HELPERS ---------- */
+const emp=id=>S.emps.find(e=>e.id===id);
+const room=id=>S.rooms.find(r=>r.id===id)||S.rooms[0];
+const proj=id=>S.projects.find(p=>p.id===id);
+const overdue=t=>t.deadline&&t.deadline<today()&&t.status!=='selesai';
+const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:S.company.cur||'IDR',maximumFractionDigits:0}).format(n||0);
+const sumFin=k=>S.fin.filter(f=>f.type===k).reduce((a,f)=>a+f.amt,0);
+const opts=(arr,sel)=>arr.map(a=>{const v=Array.isArray(a)?a[0]:a,l=Array.isArray(a)?a[1]:a;return`<option value="${X(v)}" ${v==sel?'selected':''}>${X(l)}</option>`}).join('');
+const badge=(t,c)=>`<span class="badge" style="--c:${c}">${X(t)}</span>`;
+function av(e,s=36){if(!e)return`<span class="av" style="width:${s}px;height:${s}px;background:var(--line);display:inline-block"></span>`;return`<svg class="av" width="${s}" height="${s}" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="${e.color}"/><circle cx="20" cy="15" r="7" fill="#f4e3d3" opacity=".95"/><path d="M6 36c1-8 7-11 14-11s13 3 14 11a20 20 0 01-28 0z" fill="#0b1530" opacity=".85"/><text x="20" y="18" text-anchor="middle" font-size="8" font-weight="800" fill="#0b1530">${X((e.name||'?')[0])}</text></svg>`}
+function stat(e){const m=S.meetings.find(m=>m.status==='live'&&m.ids.includes(e.id));if(m)return{k:'meeting',room:'meet'};
+if(e.brk)return{k:'brk',room:'brk'};
+const my=S.tasks.filter(t=>t.emp===e.id&&t.status!=='selesai'),has=s=>my.some(t=>t.status===s);
+if(has('kerja')||has('revisi'))return{k:'working',room:e.room};
+if(has('kolab')||S.tasks.some(t=>t.collab===e.id&&t.status==='kolab'))return{k:'collab',room:'collab'};
+if(has('baru'))return{k:'assigned',room:e.room};
+if(has('setuju'))return{k:'waiting',room:e.room};
+return{k:'idle',room:e.room}}
+function pick(g){const el=document.querySelector(`[data-pk="${g}"]`);if(el)el.innerHTML=pkIn(g)}
+const pkIn=g=>`<button type="button" class="chip t" data-a="pkall" data-g="${g}">Semua</button><button type="button" class="chip t" data-a="pknone" data-g="${g}">Kosongkan</button>`+S.emps.map(e=>`<button type="button" class="chip ${P[g].has(e.id)?'on':''}" data-a="pk" data-g="${g}" data-id="${e.id}">${av(e,20)}${X(e.name)}</button>`).join('');
+const picker=g=>`<div class="chips" data-pk="${g}">${pkIn(g)}</div>`;
+const progOf=p=>{const t=S.tasks.filter(t=>t.pid===p.id);return t.length?Math.round(t.reduce((a,x)=>a+x.progress,0)/t.length):0};
+function sheet(t,h){$('#sht').textContent=t;$('#shb').innerHTML=h;$('#shw').hidden=false}
+const closeSheet=()=>{$('#shw').hidden=true};
+function ask(msg,cb){window._ask=cb;sheet('Konfirmasi',`<p>${X(msg)}</p><div class="row"><button class="btn bad" data-a="yes">Ya, lanjutkan</button><button class="btn" data-a="close">Batal</button></div>`)}
+
+/* ---------- ROUTER ---------- */
+function render(){const [r='home',a]=location.hash.slice(1).split('/');const route=NAV.some(n=>n[0]===r)?r:'home';
+const V={home:vHome,office:vOffice,employees:vEmps,projects:vProjs,meeting:vMeet,chat:vChat,stats:vStats,reports:vReps,settings:vSet}[route];
+$('#view').innerHTML=V(a);
+document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav===route));
+const c=S.company;$('#brand').innerHTML=brand();
+if(route==='office')mountOffice();
+if(route==='chat'){const m=$('.msgs');if(m)m.scrollTop=m.scrollHeight}}
+const brand=()=>{const c=S.company;return`<div class="brand"><div class="logo">${c.logo?`<img src="${c.logo}" alt="">`:X(c.name.slice(0,2).toUpperCase())}</div><div><b>${X(c.name)}</b><small>CEO: ${X(c.ceo)}</small></div></div>`};
+function applyTheme(){const c=S.company;document.documentElement.style.setProperty('--ac',c.accent);if(c.theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',c.theme)}
+function buildNav(){const l=NAV.map(n=>`<a href="#${n[0]}" data-nav="${n[0]}">${ic(n[0])}<span>${n[1]}</span></a>`).join('');$('#nav').innerHTML=l;$('#bn').innerHTML=l}
+
+/* ---------- TASK UI ---------- */
+function taskRow(t){const e=emp(t.emp),p=proj(t.pid);return`<button class="item" data-a="tk" data-id="${t.id}">${av(e,34)}<div class="sp" style="min-width:0"><b>${X(t.title)}</b><div class="sm mut">${t.code} · ${e?X(e.name):'Belum ditugaskan'}${p?' · '+p.code:''} · ${t.pri}${t.deadline?' · '+t.deadline:''}</div><div class="bar" style="margin-top:5px"><i style="width:${t.progress}%"></i></div></div><div style="text-align:right">${badge(TS[t.status][0],TS[t.status][1])}${overdue(t)?'<div class="sm" style="color:var(--bad)">Lewat deadline</div>':''}</div></button>`}
+function taskForm(t,pid){const n=!t;t=t||{title:'',desc:'',goal:'',exp:'',emp:'',pri:'Sedang',deadline:'',status:'baru',progress:0,collab:'',result:'',pid:pid||'',notes:[]};
+return`<form data-f="task" data-id="${n?'':t.id}"><label>Judul tugas<input name="title" required value="${X(t.title)}"></label>
+<label>Deskripsi<textarea name="desc">${X(t.desc)}</textarea></label><label>Tujuan<input name="goal" value="${X(t.goal)}"></label><label>Hasil yang diharapkan<input name="exp" value="${X(t.exp)}"></label>
+<div class="g2" style="gap:0 12px"><label>Ditugaskan ke<select name="emp"><option value="">— belum ditugaskan</option>${opts(S.emps.map(e=>[e.id,e.name+' — '+e.pos]),t.emp)}</select></label>
+<label>Proyek<select name="pid"><option value="">— tanpa proyek</option>${opts(S.projects.map(p=>[p.id,p.code+' '+p.title]),t.pid)}</select></label>
+<label>Prioritas<select name="pri">${opts(PRI,t.pri)}</select></label><label>Deadline<input type="date" name="deadline" value="${t.deadline}"></label>
+<label>Status<select name="status">${opts(Object.keys(TS).map(k=>[k,TS[k][0]]),t.status)}</select></label>
+<label>Kolaborasi dengan<select name="collab"><option value="">— tidak ada</option>${opts(S.emps.map(e=>[e.id,e.name+' — '+e.pos]),t.collab)}</select></label></div>
+<label>Progres: <span id="pv">${t.progress}</span>%<input type="range" name="progress" min="0" max="100" step="5" value="${t.progress}" data-c="range"></label>
+<label>Hasil / tautan deliverable (diisi manual)<textarea name="result">${X(t.result)}</textarea></label>
+${t.notes.length?`<p class="sm mut"><b>Catatan revisi:</b><br>${t.notes.map(X).join('<br>')}</p>`:''}
+<div class="row"><button class="btn pri">Simpan</button>${n?'':`<button type="button" class="btn bad" data-a="deltk" data-id="${t.id}">Hapus</button>`}</div></form>
+${!n&&t.status==='setuju'?`<hr style="border-color:var(--line)"><h3>Keputusan CEO</h3><form data-f="rev" data-id="${t.id}"><label>Catatan revisi (jika diminta)<input name="note"></label><div class="row"><button type="button" class="btn pri" data-a="approve" data-id="${t.id}">Setujui hasil</button><button class="btn">Minta revisi</button></div></form>`:''}`}
+
+/* ---------- PAGES ---------- */
+function vHome(){const c=S.company,T=S.tasks,act=T.filter(t=>t.status!=='selesai').length,done=T.filter(t=>t.status==='selesai').length,late=T.filter(overdue).length,pend=T.filter(t=>t.status==='setuju');
+const k=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
+return`<div class="row" style="margin-bottom:14px"><div class="logo" style="width:48px;height:48px">${c.logo?`<img src="${c.logo}" alt="">`:X(c.name.slice(0,2).toUpperCase())}</div><div class="sp"><h1>${X(c.name)}</h1><div class="mut sm">CEO: ${X(c.ceo)} · ${S.emps.length} karyawan AI</div></div></div>
+<div class="banner">Mode demo: belum ada AI, backend, atau sinkronisasi antarperangkat. Data tersimpan ${persist?'di browser ini saja':'sementara (penyimpanan browser tidak tersedia)'}. Status karyawan mengikuti data tugas yang Anda catat. <a href="#settings" style="text-decoration:underline">Detail sistem</a></div>
+<div class="grid" style="margin-bottom:14px">${k(S.emps.length,'Karyawan')}${k(S.projects.filter(p=>p.status!=='Dibatalkan').length,'Proyek')}${k(act,'Tugas aktif')}${k(done,'Tugas selesai')}${k(late,'Tugas tertunda')}${k(pend.length,'Menunggu persetujuan')}</div>
+<div class="card"><h2>Kirim instruksi</h2><p class="sub sm" style="margin-bottom:8px">Pilih satu, beberapa, atau seluruh karyawan. Instruksi dicatat sebagai tugas (satu orang) atau proyek dengan tugas per orang (dua orang atau lebih).</p>
+<form data-f="cmd">${picker('cmd')}<label>Instruksi<textarea name="text" required placeholder="Contoh: Victoria, riset lima niche produk digital paling menjanjikan."></textarea></label>
+<div class="g2" style="gap:0 12px"><label>Prioritas<select name="pri">${opts(PRI,'Sedang')}</select></label><label>Deadline<input type="date" name="deadline"></label></div><button class="btn pri">Kirim instruksi</button></form></div>
+<div class="g2"><div class="card"><h2>Menunggu persetujuan CEO</h2>${pend.length?pend.map(taskRow).join(''):'<div class="empty">Tidak ada hasil yang menunggu keputusan.</div>'}</div>
+<div class="card"><h2>Ringkasan performa</h2>${T.length?`<p class="sm mut">Tingkat penyelesaian: <b style="color:var(--tx)">${Math.round(done/T.length*100)}%</b> (${done} dari ${T.length} tugas). Rata-rata progres tugas aktif: <b style="color:var(--tx)">${act?Math.round(T.filter(t=>t.status!=='selesai').reduce((a,t)=>a+t.progress,0)/act):0}%</b>.</p>`+S.emps.map(e=>{const n=T.filter(t=>t.emp===e.id&&t.status!=='selesai').length;return`<div class="row" style="margin-bottom:6px">${av(e,22)}<span class="sm" style="width:84px">${X(e.name)}</span><div class="bar sp"><i style="width:${Math.min(100,n*25)}%"></i></div><span class="sm mut">${n}</span></div>`}).join(''):'<div class="empty">Belum ada tugas. Performa dihitung dari pekerjaan nyata yang tercatat.</div>'}</div></div>
+<div class="g2"><div class="card"><h2>Aktivitas terbaru</h2>${S.log.slice(0,7).map(l=>`<div class="sm" style="padding:6px 0;border-top:1px solid var(--line)"><span class="mut">${fmt(l.t)}</span> · ${X(l.x)}</div>`).join('')}</div>
+<div class="card"><h2>Laporan terbaru</h2>${S.reports.length?S.reports.slice(0,4).map(r=>`<button class="item" data-a="rep" data-id="${r.id}"><div class="sp"><b>${X(r.title)}</b><div class="sm mut">${fmt(r.t)}</div></div></button>`).join(''):'<div class="empty">Belum ada laporan. Minta laporan dari menu Laporan.</div>'}</div></div>`}
+
+/* --- Kantor isometrik --- */
+const TW=136,TH=68,WH=26,OX=260,OY=70,SH=.94;
+const cen=r=>({x:OX+(r.gx-r.gy)*TW/2,y:OY+(r.gx+r.gy)*TH/2});
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+function box(cx,cy,hw,hh,d){return`<polygon class="bl" points="${pts([[cx-hw,cy-d],[cx,cy+hh-d],[cx,cy+hh],[cx-hw,cy]])}"/><polygon class="br" points="${pts([[cx,cy+hh-d],[cx+hw,cy-d],[cx+hw,cy],[cx,cy+hh]])}"/><polygon class="bt" points="${pts([[cx,cy-hh-d],[cx+hw,cy-d],[cx,cy+hh-d],[cx-hw,cy-d]])}"/>`}
+function props(r,x,y,on){const m=`<rect class="mon ${on?'on':''}" x="${x-24}" y="${y-30}" width="11" height="8" rx="1.5"/>`;
+if(r.kind==='meet')return box(x,y-2,26,13,6)+[[-30,-2],[30,-2],[-14,12],[14,12]].map(c=>`<circle cx="${x+c[0]}" cy="${y+c[1]}" r="3" fill="var(--bl)"/>`).join('');
+if(r.kind==='brk')return box(x-14,y+2,16,8,6)+`<circle cx="${x+26}" cy="${y-6}" r="6" fill="#2aa36b"/><rect x="${x+24}" y="${y-2}" width="4" height="6" fill="var(--br)"/>`;
+if(r.kind==='arch')return box(x+14,y-10,12,6,12)+box(x-4,y-16,12,6,12)+box(x-20,y-4,10,5,8);
+return box(x-12,y-4,18,9,8)+m}
+function occ(rid){return S.emps.filter(e=>room(stat(e).room).id===rid)}
+function target(e){const s=stat(e),r=room(s.room),o=occ(r.id),i=o.findIndex(x=>x.id===e.id),n=Math.min(o.length,4),c=cen(r);return{x:c.x+((i%4)-(n-1)/2)*19,y:c.y+6+Math.floor(i/4)*12}}
+function vOffice(){const rs=[...S.rooms].sort((a,b)=>a.gx+a.gy-(b.gx+b.gy));
+const w=TW*SH/2,h=TH*SH/2;
+const rooms=rs.map(r=>{const{x,y}=cen(r),o=occ(r.id),on=o.some(e=>stat(e).k==='working');
+return`<g data-a="room" data-id="${r.id}"><polygon class="wl" points="${pts([[x-w,y],[x,y-h],[x,y-h-WH],[x-w,y-WH]])}"/><polygon class="wr" points="${pts([[x,y-h],[x+w,y],[x+w,y-WH],[x,y-h-WH]])}"/><polygon class="fl ${o.length?'oc':''} ${UI.room===r.id?'se':''}" points="${pts([[x,y-h],[x+w,y],[x,y+h],[x-w,y]])}"/>${props(r,x,y,on)}<text x="${x}" y="${y+h-5}">${X(r.name)}</text></g>`}).join('');
+const ags=S.emps.map(e=>{const t=target(e),p=lastPos[e.id]||t,s=stat(e);return`<g class="ag" data-a="emp" data-id="${e.id}" data-tx="${t.x}" data-ty="${t.y}" style="transform:translate(${p.x}px,${p.y}px)"><g class="${s.k==='working'?'bob':s.k==='idle'?'':'bob2'}"><circle r="9" fill="${e.color}" stroke="#fff" stroke-width="1.2"/><text y="3">${X(e.name[0])}</text><circle cx="7" cy="-7" r="3" fill="${ES[s.k][1]}" stroke="var(--card)" stroke-width="1"/></g></g>`}).join('');
+const sel=UI.room?room(UI.room):null;
+return`<h1>Kantor Virtual</h1><p class="sub">Posisi dan gerak karyawan mengikuti status tugas nyata. Tanpa tugas, karyawan tetap idle di ruangnya.</p>
+<div class="card" style="padding:8px"><svg class="iso" id="iso" viewBox="0 0 520 330" role="img" aria-label="Denah kantor isometrik">${rooms}${ags}</svg></div>
+${sel?`<div class="card"><div class="row"><h2 class="sp" style="margin:0">${X(sel.name)}</h2><button class="btn sm" data-a="room" data-id="">Tutup</button></div><p class="mut sm">${X(sel.fn)}</p>${occ(sel.id).length?occ(sel.id).map(e=>`<button class="item" data-a="emp" data-id="${e.id}">${av(e,32)}<div class="sp"><b>${X(e.name)}</b><div class="sm mut">${X(e.pos)}</div></div>${badge(ES[stat(e).k][0],ES[stat(e).k][1])}</button>`).join(''):'<div class="empty">Ruangan kosong saat ini.</div>'}<p class="sm mut">Karyawan yang berkantor di sini: ${S.emps.filter(e=>e.room===sel.id).map(e=>X(e.name)).join(', ')||'tidak ada'}</p></div>`:''}
+<div class="card"><h2>Status karyawan</h2>${S.emps.map(e=>{const s=stat(e);return`<button class="item" data-a="emp" data-id="${e.id}">${av(e,32)}<div class="sp"><b>${X(e.name)}</b><div class="sm mut">${X(room(s.room).name)}</div></div>${badge(ES[s.k][0],ES[s.k][1])}</button>`}).join('')}</div>`}
+function mountOffice(){requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll('.ag').forEach(g=>{const t={x:+g.dataset.tx,y:+g.dataset.ty};g.style.transform=`translate(${t.x}px,${t.y}px)`;lastPos[g.dataset.id]=t})}))}
+
+function vEmps(id){const e=id&&emp(id);if(e)return profile(e);
+return`<h1>Karyawan</h1><p class="sub">${S.emps.length} karyawan AI di bawah CEO.</p><div class="g2">${S.emps.map(e=>{const s=stat(e);return`<button class="ecard" data-a="emp" data-id="${e.id}"><div class="row">${av(e,52)}<div class="sp"><b>${X(e.name)}</b><div class="sm mut">${X(e.pos)}</div></div></div><p class="sm mut" style="margin:10px 0">${X(e.desc)}</p><div class="row">${badge(ES[s.k][0],ES[s.k][1])}<span class="sm mut">${X(room(e.room).name)}</span><span class="sp"></span><span class="sm mut">${S.tasks.filter(t=>t.emp===e.id&&t.status!=='selesai').length} tugas aktif</span></div></button>`}).join('')}</div>`}
+function profile(e){const s=stat(e),my=S.tasks.filter(t=>t.emp===e.id),li=a=>a.map(x=>`<li>${X(x)}</li>`).join('');
+const hist=S.log.filter(l=>l.x.includes(e.name)).slice(0,8);
+return`<a href="#employees" class="sm mut">← Semua karyawan</a><div class="card" style="margin-top:8px"><div class="row">${av(e,72)}<div class="sp"><h1 style="margin:0">${X(e.name)}</h1><div class="mut">${X(e.pos)} · ${X(e.dept)}</div><div style="margin-top:6px">${badge(ES[s.k][0],ES[s.k][1])} <span class="sm mut">${X(room(s.room).name)}</span></div></div></div><p>${X(e.desc)}</p>
+<div class="row"><a class="btn pri" href="#chat" data-a="chatw" data-id="${e.id}">Buka chat</a><button class="btn" data-a="tkn" data-id="${e.id}">Beri tugas</button><button class="btn" data-a="brk" data-id="${e.id}">${e.brk?'Panggil kembali bekerja':'Istirahatkan'}</button><button class="btn" data-a="empr" data-id="${e.id}">Minta laporan</button><button class="btn" data-a="empe" data-id="${e.id}">Edit</button></div></div>
+<div class="g2"><div class="card"><h3>Kepribadian</h3><div class="row">${e.pers.map(p=>badge(p,'var(--ac)')).join('')}</div><h3 style="margin-top:14px">Gaya komunikasi</h3><p class="sm mut">${X(e.style)}</p><h3>Keahlian</h3><div class="row">${e.skills.map(p=>badge(p,'#8da0c6')).join('')}</div></div>
+<div class="card"><h3>Tanggung jawab</h3><ul class="sm" style="padding-left:18px;margin:0">${li(e.resp)}</ul><h3 style="margin-top:14px">Output wajib</h3><div class="sm mut">${e.outs.map(X).join(' · ')}</div></div></div>
+<div class="card"><h2>Daftar tugas</h2>${my.length?my.map(taskRow).join(''):'<div class="empty">Belum ada tugas untuk karyawan ini.</div>'}</div>
+<div class="card"><h2>Riwayat pekerjaan</h2>${hist.length?hist.map(l=>`<div class="sm" style="padding:6px 0;border-top:1px solid var(--line)"><span class="mut">${fmt(l.t)}</span> · ${X(l.x)}</div>`).join(''):'<div class="empty">Belum ada riwayat.</div>'}</div>`}
+
+function vProjs(id){const p=id&&proj(id);if(p)return projDetail(p);
+const L=S.projects.filter(p=>UI.pf==='all'||p.status===UI.pf);
+return`<div class="row"><h1 class="sp">Proyek</h1><button class="btn pri" data-a="newp">Proyek baru</button></div><p class="sub">Setiap proyek punya satu penanggung jawab dan tugas per karyawan.</p>
+<div class="chips"><button class="chip t ${UI.pf==='all'?'on':''}" data-a="pf" data-id="all">Semua</button>${[...new Set(S.projects.map(p=>p.status))].map(s=>`<button class="chip t ${UI.pf===s?'on':''}" data-a="pf" data-id="${s}">${s}</button>`).join('')}</div>
+${L.length?L.map(p=>`<a class="card" href="#projects/${p.id}" style="display:block"><div class="row"><b class="sp">${p.code} · ${X(p.title)}</b>${badge(p.status,'var(--ac)')}</div><div class="sm mut" style="margin:4px 0 8px">${p.cat} · Prioritas ${p.pri} · PJ ${emp(p.leader)?X(emp(p.leader).name):'-'} · ${S.tasks.filter(t=>t.pid===p.id).length} tugas</div><div class="bar"><i style="width:${progOf(p)}%"></i></div></a>`).join(''):'<div class="empty">Tidak ada proyek.</div>'}`}
+function projDetail(p){const T=S.tasks.filter(t=>t.pid===p.id);
+return`<a href="#projects" class="sm mut">← Semua proyek</a><div class="card" style="margin-top:8px"><div class="row"><h1 class="sp" style="margin:0">${p.code}</h1><select data-c="pst" data-id="${p.id}" style="width:auto">${opts(STATS,p.status)}</select></div><h3 style="margin-top:6px">${X(p.title)}</h3><p class="sm mut">${p.cat} · Prioritas ${p.pri}${p.deadline?' · Deadline '+p.deadline:''} · Penanggung jawab: ${emp(p.leader)?X(emp(p.leader).name):'-'}</p><p><b>Tujuan:</b> ${X(p.obj)}</p><p><b>Hasil yang diharapkan:</b> ${X(p.exp)}</p><div class="bar"><i style="width:${progOf(p)}%"></i></div><p class="sm mut">Progres ${progOf(p)}% · Tim: ${p.team.map(i=>emp(i)?X(emp(i).name):'').filter(Boolean).join(', ')}</p>
+<div class="row"><button class="btn pri" data-a="gen" data-id="${p.id}">Buat tugas per anggota tim</button><button class="btn" data-a="tkn" data-pid="${p.id}">Tambah tugas</button><button class="btn" data-a="meetp" data-id="${p.id}">Panggil tim meeting</button><button class="btn bad" data-a="delp" data-id="${p.id}">Hapus</button></div></div>
+<div class="card"><h2>Tugas (${T.length})</h2>${T.length?T.map(taskRow).join(''):'<div class="empty">Belum ada tugas. Buat tugas per anggota tim atau tambahkan manual.</div>'}</div>
+<div class="card"><h2>Riwayat kolaborasi</h2><p class="sm mut">Catatan alur kerja tim. Entri diketik manual; koordinasi otomatis antar-AI belum aktif.</p>${p.thread.length?p.thread.map(m=>`<div class="m" style="max-width:100%;margin-bottom:8px"><small>${X(m.who)} · ${m.kind} · ${fmt(m.t)}</small>${X(m.text)}</div>`).join(''):'<div class="empty">Belum ada catatan.</div>'}
+<form data-f="thread" data-id="${p.id}" class="row" style="align-items:flex-end"><label style="flex:1;min-width:140px;margin:0">Dari<select name="who">${opts([['CEO',S.company.ceo+' (CEO)'],...S.emps.map(e=>[e.name,e.name+' — '+e.pos])],'CEO')}</select></label><label style="margin:0">Jenis<select name="kind">${opts(['instruksi','analisis','serah-terima','kritik','rekomendasi','hasil gabungan'],'instruksi')}</select></label><label style="flex:2;min-width:180px;margin:0">Catatan<input name="text" required></label><button class="btn pri">Tambah</button></form></div>`}
+
+function vMeet(){const live=S.meetings.find(m=>m.status==='live'),done=S.meetings.filter(m=>m.status==='done');
+const lv=live?`<div class="card" style="border-color:var(--ac)"><div class="row"><h2 class="sp" style="margin:0">${X(live.title)}</h2>${badge('Berlangsung','#b48cff')}</div><p class="sm mut">${live.code} · ${live.type} · mulai ${fmt(live.start)}</p><p><b>Agenda:</b> ${X(live.agenda)||'-'}</p><div class="row">${live.ids.map(i=>av(emp(i),34)).join('')}</div>
+<h3 style="margin-top:14px">Pendapat peserta</h3>${live.ops.length?live.ops.map(o=>`<div class="m" style="max-width:100%;margin-bottom:8px"><small>${X(emp(o.id)?emp(o.id).name:'')} ${o.sim?'· simulasi dari template peran':''}</small>${X(o.text)}</div>`).join(''):'<div class="empty">Belum ada pendapat.</div>'}
+<div class="row" style="margin:10px 0"><button class="btn" data-a="ops">Minta pendapat (simulasi)</button><button class="btn bad" data-a="cmeet">Batalkan</button></div>
+<form data-f="endm"><label>Ringkasan diskusi<textarea name="sum" required></textarea></label><label>Keputusan<textarea name="dec"></textarea></label><label>Action item (satu per baris)<textarea name="act"></textarea></label><button class="btn pri">Akhiri &amp; simpan ringkasan</button></form></div>`
+:`<div class="card"><h2>Mulai meeting</h2><form data-f="meet"><label>Judul<input name="title" required></label><div class="g2" style="gap:0 12px"><label>Jenis<select name="type">${opts(MT,MT[0])}</select></label></div><label>Topik / agenda<textarea name="agenda"></textarea></label><p class="sm mut" style="margin:0">Peserta</p>${picker('meet')}<button class="btn pri">Mulai &amp; panggil peserta</button></form></div>`;
+return`<h1>Meeting</h1><p class="sub">Peserta berpindah ke Executive Meeting Room selama meeting berlangsung.</p>${lv}<div class="card"><h2>Riwayat meeting</h2>${done.length?done.map(m=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${X(m.title)}</b><div class="sm mut">${m.code} · ${m.type} · ${fmt(m.start)} · ${m.ids.map(i=>emp(i)?X(emp(i).name):'').join(', ')}</div><p class="sm" style="margin:6px 0">${X(m.sum)}</p>${m.dec?`<p class="sm"><b>Keputusan:</b> ${X(m.dec)}</p>`:''}${m.act.length?`<p class="sm"><b>Action item:</b> ${m.act.map(X).join('; ')}</p>`:''}</div>`).join(''):'<div class="empty">Belum ada meeting tersimpan.</div>'}</div>`}
+
+function chatKey(c){return c}
+function vChat(){const ch=UI.chan,e=emp(ch),msgs=S.chats[ch]||[];
+return`<h1>Chat Team</h1><div class="banner">Chat masih simulasi. Balasan dibuat dari template jabatan, keahlian, kepribadian, dan tugas yang tercatat. Ini bukan AI sungguhan.</div>
+<div class="chips"><button class="chip t ${ch==='team'?'on':''}" data-a="chan" data-id="team">Seluruh tim</button>${S.emps.map(x=>`<button class="chip ${ch===x.id?'on':''}" data-a="chan" data-id="${x.id}">${av(x,20)}${X(x.name)}</button>`).join('')}</div>
+<div class="card"><div class="msgs">${msgs.length?msgs.map(m=>`<div class="m ${m.from==='ceo'?'me':''}"><small>${m.from==='ceo'?X(S.company.ceo):X(emp(m.from)?emp(m.from).name:'')}</small>${X(m.text)}</div>`).join(''):`<div class="empty">${e?`Mulai percakapan dengan ${X(e.name)} (${X(e.pos)}).`:'Kirim pesan ke seluruh tim.'}</div>`}</div>
+<form data-f="chat" class="row"><input name="text" required placeholder="${e?'Tulis pesan ke '+X(e.name):'Tulis pesan untuk tim'}" style="flex:1;margin:0" autocomplete="off"><button class="btn pri">Kirim</button></form></div>`}
+function replyFor(e,t){const q=t.toLowerCase(),my=S.tasks.filter(x=>x.emp===e.id&&x.status!=='selesai');let b;
+if(/progres|laporan|status|sampai mana|kabar/.test(q))b=my.length?`Saya memegang ${my.length} tugas aktif: `+my.map(x=>`"${x.title}" (${TS[x.status][0]}, ${x.progress}%)`).join('; ')+'.':'Saat ini tidak ada tugas aktif atas nama saya. Silakan beri instruksi.';
+else if(/tugas|kerjakan|buat|riset|analisis|siapkan|susun|hitung/.test(q))b=e.ask;else b=e.stance;
+return`${e.open} ${b}`}
+function relevant(t){const q=t.toLowerCase();const r=S.emps.filter(e=>q.includes(e.name.toLowerCase())||e.skills.some(s=>s.toLowerCase().split(' ').some(w=>w.length>4&&q.includes(w))));if(!r.length||!r.some(e=>e.id==='e1'))r.unshift(S.emps[0]);return[...new Set(r)].slice(0,3)}
+
+function vStats(){const T=S.tasks,cnt=Object.keys(TS).map(k=>[k,T.filter(t=>t.status===k).length]),tot=T.length;let a=0;const R=40,C=2*Math.PI*R;
+const don=tot?cnt.filter(c=>c[1]).map(c=>{const d=c[1]/tot*C,s=`<circle r="${R}" cx="60" cy="60" fill="none" stroke="${TS[c[0]][1]}" stroke-width="18" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-a}" transform="rotate(-90 60 60)"/>`;a+=d;return s}).join(''):'';
+const rev=sumFin('in'),ex=sumFin('out');
+return`<h1>Statistik</h1><p class="sub">Dihitung dari tugas dan catatan keuangan yang Anda masukkan.</p><div class="g2"><div class="card"><h2>Tugas per status</h2>${tot?`<div class="row"><svg width="120" height="120" viewBox="0 0 120 120">${don}<text x="60" y="66" text-anchor="middle" fill="var(--tx)" font-size="20" font-weight="800">${tot}</text></svg><div>${cnt.map(c=>`<div class="sm"><span style="color:${TS[c[0]][1]}">●</span> ${TS[c[0]][0]}: <b>${c[1]}</b></div>`).join('')}</div></div>`:'<div class="empty">Belum ada tugas.</div>'}</div>
+<div class="card"><h2>Beban kerja aktif per karyawan</h2>${S.emps.map(e=>{const n=T.filter(t=>t.emp===e.id&&t.status!=='selesai').length,d=T.filter(t=>t.emp===e.id&&t.status==='selesai').length;return`<div class="row" style="margin-bottom:7px">${av(e,22)}<span class="sm" style="width:80px">${X(e.name)}</span><div class="bar sp"><i style="width:${Math.min(100,n*20)}%"></i></div><span class="sm mut" style="width:70px;text-align:right">${n} aktif · ${d} selesai</span></div>`}).join('')}</div></div>
+<div class="card"><h2>Prioritas tugas aktif</h2><div class="grid">${PRI.map(p=>`<div class="kpi"><b>${T.filter(t=>t.pri===p&&t.status!=='selesai').length}</b><span>${p}</span></div>`).join('')}</div></div>
+<div class="card"><h2>Keuangan (dicatat manual)</h2><div class="grid" style="margin-bottom:10px"><div class="kpi"><b style="font-size:18px">${money(rev)}</b><span>Pendapatan tercatat</span></div><div class="kpi"><b style="font-size:18px">${money(ex)}</b><span>Biaya tercatat</span></div><div class="kpi"><b style="font-size:18px">${money(rev-ex)}</b><span>Laba bersih tercatat</span></div></div>
+<p class="sm mut">Hanya transaksi yang Anda catat di bawah. Tidak ada angka estimasi atau data penjualan nyata dari platform. Rumus ROI: (laba bersih investasi ÷ biaya investasi) × 100%.</p>
+<form data-f="fin" class="row" style="align-items:flex-end"><label style="margin:0">Jenis<select name="type"><option value="in">Pendapatan</option><option value="out">Biaya</option></select></label><label style="margin:0">Jumlah (${S.company.cur})<input type="number" name="amt" min="1" required></label><label style="flex:1;min-width:140px;margin:0">Sumber / catatan<input name="note" required></label><button class="btn pri">Catat</button></form>
+${S.fin.slice(0,8).map(f=>`<div class="row sm" style="padding:6px 0;border-top:1px solid var(--line)"><span class="mut">${f.date}</span><span class="sp">${X(f.note)}</span><b style="color:${f.type==='in'?'var(--ok)':'var(--bad)'}">${f.type==='in'?'+':'−'}${money(f.amt)}</b><button class="btn sm bad" data-a="delf" data-id="${f.id}">Hapus</button></div>`).join('')}</div>`}
+
+function empReport(e){const my=S.tasks.filter(t=>t.emp===e.id);let s=`LAPORAN KARYAWAN\nNama: ${e.name}\nJabatan: ${e.pos}\nTanggal: ${new Date().toLocaleDateString('id-ID')}\nSumber: dikompilasi dari data tugas di aplikasi (bukan hasil kerja AI)\n\n`;
+if(!my.length)return s+'Belum ada tugas yang dicatat untuk karyawan ini.';
+my.forEach(t=>{const p=proj(t.pid);s+=`${t.code} — ${t.title}\n  Proyek: ${p?p.code:'-'}\n  Status: ${TS[t.status][0]}\n  Progres: ${t.progress}%\n  Deadline: ${t.deadline||'-'}\n  Hasil: ${t.result||'Belum ada hasil dicatat'}\n  Catatan revisi: ${t.notes.join(' / ')||'-'}\n\n`});return s}
+function execReport(){const T=S.tasks;let s=`LAPORAN EKSEKUTIF\nTanggal: ${new Date().toLocaleDateString('id-ID')}\nSumber: dikompilasi dari data aplikasi\n\n`;
+s+=`Proyek: ${S.projects.length} (selesai: ${S.projects.filter(p=>p.status==='Selesai').length}, dalam proses: ${S.projects.filter(p=>p.status==='Dalam Proses').length})\nTugas: ${T.length} total, ${T.filter(t=>t.status==='selesai').length} selesai, ${T.filter(t=>t.status!=='selesai').length} aktif\n\nTugas lewat deadline:\n${T.filter(overdue).map(t=>` - ${t.code} ${t.title} (${emp(t.emp)?emp(t.emp).name:'-'})`).join('\n')||' - tidak ada'}\n\nMenunggu keputusan CEO:\n${T.filter(t=>t.status==='setuju').map(t=>` - ${t.code} ${t.title}`).join('\n')||' - tidak ada'}\n\nBeban kerja:\n${S.emps.map(e=>` - ${e.name}: ${T.filter(t=>t.emp===e.id&&t.status!=='selesai').length} tugas aktif`).join('\n')}\n\nKeuangan tercatat: pendapatan ${money(sumFin('in'))}, biaya ${money(sumFin('out'))}, laba ${money(sumFin('in')-sumFin('out'))}\n`;
+const al=sumFin('out')>sumFin('in')&&S.fin.length?'\nPeringatan: biaya tercatat melebihi pendapatan tercatat.':'';return s+al}
+function vReps(){return`<h1>Laporan</h1><p class="sub">Laporan disusun dari data tugas dan keuangan yang tercatat, bukan dari hasil kerja AI.</p><div class="card"><div class="row"><select id="rsel" style="width:auto;margin:0">${opts(S.emps.map(e=>[e.id,e.name+' — '+e.pos]),'')}</select><button class="btn" data-a="emprs">Minta laporan karyawan</button><button class="btn pri" data-a="exec">Laporan eksekutif (Alexander)</button></div></div>
+<div class="card"><h2>Arsip laporan</h2>${S.reports.length?S.reports.map(r=>`<button class="item" data-a="rep" data-id="${r.id}"><div class="sp"><b>${X(r.title)}</b><div class="sm mut">${r.code} · ${fmt(r.t)}</div></div>${badge(r.kind,'var(--ac)')}</button>`).join(''):'<div class="empty">Belum ada laporan.</div>'}</div>`}
+function mkReport(kind,title,body){const r={id:uid('r'),code:'R-'+String(++S.seq.r).padStart(3,'0'),kind,title,body,t:new Date().toISOString()};S.reports.unshift(r);log('Laporan dibuat: '+title);save();return r}
+
+function vSet(){const c=S.company;
+return`<h1>Pengaturan</h1><p class="sub">Semua identitas dan struktur dapat diubah di sini.</p>
+<div class="card"><h2>Perusahaan</h2><form data-f="co"><label>Nama perusahaan<input name="name" required value="${X(c.name)}"></label><label>Nama CEO<input name="ceo" required value="${X(c.ceo)}"></label><label>Deskripsi bisnis<textarea name="desc">${X(c.desc)}</textarea></label>
+<div class="g2" style="gap:0 12px"><label>Tampilan<select name="theme">${opts([['dark','Gelap'],['light','Terang'],['auto','Ikuti perangkat']],c.theme)}</select></label><label>Mata uang<select name="cur">${opts(['IDR','USD','EUR','SGD','MYR'],c.cur)}</select></label><label>Level otonomi (preferensi)<select name="level">${opts([[1,'1 — Assisted'],[2,'2 — Delegated'],[3,'3 — Operational'],[4,'4 — Optimization']],c.level)}</select></label></div>
+<p class="sm mut" style="margin:0 0 4px">Warna aksen</p><div class="row" style="margin-bottom:12px">${ACC.map(a=>`<button type="button" class="sw ${a===c.accent?'on':''}" style="background:${a}" data-a="acc" data-id="${a}" aria-label="Warna ${a}"></button>`).join('')}</div>
+<div class="row" style="margin-bottom:12px"><div class="logo">${c.logo?`<img src="${c.logo}" alt="">`:X(c.name.slice(0,2).toUpperCase())}</div><label style="margin:0;flex:1">Logo (maks. 300 KB)<input type="file" accept="image/*" data-c="logo"></label>${c.logo?'<button type="button" class="btn sm" data-a="dlogo">Hapus logo</button>':''}</div><button class="btn pri">Simpan perusahaan</button></form><p class="sm mut">Level otonomi hanya tersimpan sebagai preferensi; belum ada AI yang bekerja otomatis.</p></div>
+<div class="card"><div class="row"><h2 class="sp" style="margin:0">Karyawan</h2><button class="btn pri sm" data-a="empn">Tambah karyawan</button></div>${S.emps.map(e=>`<div class="item" style="cursor:default">${av(e,34)}<div class="sp"><b>${X(e.name)}</b><div class="sm mut">${X(e.pos)} · ${X(room(e.room).name)}</div></div><button class="btn sm" data-a="empe" data-id="${e.id}">Edit</button><button class="btn sm bad" data-a="empd" data-id="${e.id}">Hapus</button></div>`).join('')}</div>
+<div class="card"><h2>Ruangan</h2>${S.rooms.map(r=>`<div class="row" style="margin-bottom:8px"><input data-c="rn" data-id="${r.id}" value="${X(r.name)}" style="flex:1;min-width:150px;margin:0" aria-label="Nama ruangan"><input data-c="rf" data-id="${r.id}" value="${X(r.fn)}" style="flex:1;min-width:150px;margin:0" aria-label="Fungsi ruangan"></div>`).join('')}<p class="sm mut">Nama dan fungsi ruangan dapat diubah. Penempatan karyawan diatur di form edit karyawan. Tata letak 13 ruangan bersifat tetap pada versi ini.</p></div>
+<div class="card"><h2>Data</h2><div class="row"><button class="btn" data-a="exp">Ekspor JSON</button><label class="btn" style="margin:0;cursor:pointer">Impor JSON<input type="file" accept="application/json" data-c="imp" style="display:none"></label><button class="btn bad" data-a="reset">Reset ke blueprint</button></div></div>
+<div class="card"><h2>Status sistem</h2><div class="sm"><p>${persist?'✔':'✖'} Penyimpanan lokal browser (hanya perangkat ini)</p><p>✖ Integrasi model AI — belum terhubung; chat dan pendapat meeting memakai template simulasi</p><p>✖ Backend, database, dan autentikasi — belum ada</p><p>✖ Sinkronisasi antarperangkat dan koordinasi otomatis antarkaryawan — belum ada</p><p class="mut">Agar karyawan benar-benar berpikir dan bekerja, aplikasi perlu backend yang memanggil API model AI, menyimpan memori per karyawan, dan menjalankan antrean tugas, sesuai arsitektur di blueprint bagian 14.</p></div></div>`}
+function empForm(e){const n=!e;e=e||{name:'',pos:'',dept:'',room:'res',color:'#4aa3ff',desc:'',pers:[],skills:[],resp:[],style:''};
+return`<form data-f="emp" data-id="${n?'':e.id}"><label>Nama<input name="name" required value="${X(e.name)}"></label><label>Jabatan<input name="pos" required value="${X(e.pos)}"></label><label>Departemen<input name="dept" value="${X(e.dept)}"></label>
+<div class="g2" style="gap:0 12px"><label>Ruang kerja<select name="room">${opts(S.rooms.map(r=>[r.id,r.name]),e.room)}</select></label><label>Warna avatar<input type="color" name="color" value="${e.color}" style="height:40px;padding:3px"></label></div>
+<label>Deskripsi pekerjaan<textarea name="desc">${X(e.desc)}</textarea></label><label>Keahlian (pisahkan koma)<textarea name="skills">${X(e.skills.join(', '))}</textarea></label><label>Kepribadian (pisahkan koma)<input name="pers" value="${X(e.pers.join(', '))}"></label><label>Gaya komunikasi<input name="style" value="${X(e.style)}"></label><label>Tanggung jawab (satu per baris)<textarea name="resp">${X(e.resp.join('\n'))}</textarea></label><button class="btn pri">${n?'Tambah karyawan':'Simpan perubahan'}</button></form>`}
+
+/* ---------- ACTIONS ---------- */
+const csv=s=>s.split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+function mkTask(o){const t=Object.assign({id:uid('t'),code:'T-'+String(++S.seq.t).padStart(3,'0'),pid:'',title:'',desc:'',goal:'',exp:'',emp:'',pri:'Sedang',deadline:'',status:'baru',progress:0,collab:'',result:'',notes:[]},o);S.tasks.push(t);return t}
+const A={
+close:closeSheet,yes(){closeSheet();window._ask&&window._ask()},
+pk(d){const s=P[d.g];s.has(d.id)?s.delete(d.id):s.add(d.id);pick(d.g)},pkall(d){S.emps.forEach(e=>P[d.g].add(e.id));pick(d.g)},pknone(d){P[d.g].clear();pick(d.g)},
+emp(d){location.hash='employees/'+d.id},
+room(d){UI.room=d.id||null;render()},
+tk(d){sheet('Tugas',taskForm(S.tasks.find(t=>t.id===d.id)))},
+tkn(d){sheet('Tugas baru',taskForm(null,d.pid));if(d.id){document.querySelector('[name=emp]').value=d.id}},
+deltk(d){ask('Hapus tugas ini?',()=>{S.tasks=S.tasks.filter(t=>t.id!==d.id);log('Tugas dihapus');save();render()})},
+approve(d){const t=S.tasks.find(t=>t.id===d.id);t.status='selesai';t.progress=100;log(`CEO menyetujui ${t.code} (${emp(t.emp)?emp(t.emp).name:'-'})`);save();closeSheet();render();toast('Hasil disetujui')},
+pf(d){UI.pf=d.id;render()},newp(){sheet('Proyek baru',`<form data-f="proj"><label>Judul proyek<input name="title" required></label><label>Tujuan<textarea name="obj"></textarea></label><label>Hasil yang diharapkan<textarea name="exp"></textarea></label>
+<div class="g2" style="gap:0 12px"><label>Kategori<select name="cat">${opts(CATS)}</select></label><label>Prioritas<select name="pri">${opts(PRI,'Sedang')}</select></label><label>Deadline<input type="date" name="deadline"></label><label>Penanggung jawab<select name="leader">${opts(S.emps.map(e=>[e.id,e.name+' — '+e.pos]),'e1')}</select></label></div><p class="sm mut" style="margin:0">Tim proyek</p>${picker('proj')}<label><input type="checkbox" name="auto" checked>Buat satu tugas per anggota tim</label><button class="btn pri">Buat proyek</button></form>`)},
+gen(d){const p=proj(d.id);let n=0;p.team.forEach(i=>{const e=emp(i);if(!e||S.tasks.some(t=>t.pid===p.id&&t.emp===i))return;mkTask({pid:p.id,title:`${e.outs[0]} — ${p.title}`,desc:`Bagian ${e.pos}. Output wajib: ${e.outs.join(', ')}.`,goal:p.obj,exp:e.outs[0],emp:i,pri:p.pri,deadline:p.deadline});n++});if(p.status==='Draf')p.status='Dalam Proses';log(`${n} tugas dibuat untuk ${p.code}`);save();render();toast(n?n+' tugas dibuat':'Semua anggota sudah punya tugas')},
+delp(d){ask('Hapus proyek beserta seluruh tugasnya?',()=>{S.projects=S.projects.filter(p=>p.id!==d.id);S.tasks=S.tasks.filter(t=>t.pid!==d.id);log('Proyek dihapus');save();location.hash='projects';render()})},
+meetp(d){const p=proj(d.id);P.meet=new Set(p.team);location.hash='meeting'},
+ops(){const m=S.meetings.find(m=>m.status==='live');m.ids.forEach(i=>{if(!m.ops.some(o=>o.id===i)){const e=emp(i);m.ops.push({id:i,sim:1,text:e.op.replace('{t}',m.agenda||m.title)})}});save();render()},
+cmeet(){S.meetings=S.meetings.filter(m=>m.status!=='live');log('Meeting dibatalkan');save();render()},
+chan(d){UI.chan=d.id;render()},chatw(d){UI.chan=d.id},
+brk(d){const e=emp(d.id);e.brk=!e.brk;log(`${e.name} ${e.brk?'istirahat':'kembali bekerja'}`);save();render()},
+empr(d){const e=emp(d.id),r=mkReport('Karyawan','Laporan '+e.name,empReport(e));location.hash='reports';render();A.rep({id:r.id})},
+emprs(){const e=emp($('#rsel').value),r=mkReport('Karyawan','Laporan '+e.name,empReport(e));render();A.rep({id:r.id})},
+exec(){const r=mkReport('Eksekutif','Laporan eksekutif',execReport());render();A.rep({id:r.id})},
+rep(d){const r=S.reports.find(r=>r.id===d.id);sheet(r.title,`<pre class="rp" id="rpt">${X(r.body)}</pre><div class="row" style="margin-top:10px"><button class="btn" data-a="copy">Salin</button><button class="btn bad" data-a="delr" data-id="${r.id}">Hapus</button></div>`)},
+copy(){try{navigator.clipboard.writeText($('#rpt').textContent).then(()=>toast('Disalin'),()=>toast('Salin manual dari teks'))}catch(e){toast('Salin manual dari teks')}},
+delr(d){S.reports=S.reports.filter(r=>r.id!==d.id);save();closeSheet();render()},
+delf(d){S.fin=S.fin.filter(f=>f.id!==d.id);save();render()},
+acc(d){S.company.accent=d.id;save();applyTheme();render()},dlogo(){S.company.logo='';save();render()},
+empn(){sheet('Karyawan baru',empForm())},empe(d){sheet('Edit karyawan',empForm(emp(d.id)))},
+empd(d){const e=emp(d.id);ask(`Hapus ${e.name}? Tugasnya akan menjadi belum ditugaskan.`,()=>{S.emps=S.emps.filter(x=>x.id!==e.id);S.tasks.forEach(t=>{if(t.emp===e.id)t.emp='';if(t.collab===e.id)t.collab=''});S.projects.forEach(p=>{p.team=p.team.filter(i=>i!==e.id);if(p.leader===e.id)p.leader=''});S.meetings.forEach(m=>m.ids=m.ids.filter(i=>i!==e.id));log(`${e.name} dihapus dari perusahaan`);save();location.hash='employees';render()})},
+exp(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='adhitama-backup.json';a.click();toast('Ekspor dimulai (jika browser mengizinkan unduhan)')},
+reset(){ask('Semua data akan diganti dengan blueprint awal. Lanjutkan?',()=>{S=defaults();save();applyTheme();buildNav();location.hash='home';render()})}};
+
+const F={
+cmd(f,e){if(!P.cmd.size)return toast('Pilih minimal satu karyawan');const text=f.get('text'),ids=[...P.cmd],base={pri:f.get('pri'),deadline:f.get('deadline')||''};let pid='';
+if(ids.length>1){const code='AE-'+String(++S.seq.p).padStart(3,'0');const p={id:uid('p'),code,title:text.slice(0,70),cat:'Seluruh Perusahaan',obj:text,exp:'Sesuai instruksi CEO',pri:base.pri,deadline:base.deadline,leader:ids.includes('e1')?'e1':ids[0],team:ids,status:'Dalam Proses',created:new Date().toISOString(),thread:[{who:'CEO',kind:'instruksi',text,t:new Date().toISOString()}]};S.projects.push(p);pid=p.id}
+ids.forEach(i=>mkTask(Object.assign({pid,title:text.slice(0,70),desc:text,emp:i},base)));log(`Instruksi CEO untuk ${ids.map(i=>emp(i).name).join(', ')}: ${text.slice(0,60)}`);P.cmd.clear();save();render();toast('Instruksi dikirim')},
+task(f,e){const o={title:f.get('title'),desc:f.get('desc'),goal:f.get('goal'),exp:f.get('exp'),emp:f.get('emp'),pid:f.get('pid'),pri:f.get('pri'),deadline:f.get('deadline'),status:f.get('status'),collab:f.get('collab'),progress:+f.get('progress'),result:f.get('result')};const id=e.dataset.id;
+if(id){const t=S.tasks.find(t=>t.id===id);if(t.status!==o.status)log(`${t.code} (${emp(o.emp)?emp(o.emp).name:'-'}): ${TS[t.status][0]} → ${TS[o.status][0]}`);if(o.status==='selesai')o.progress=100;Object.assign(t,o)}else{const t=mkTask(o);log(`Tugas ${t.code} dibuat untuk ${emp(o.emp)?emp(o.emp).name:'-'}`)}
+if(o.status==='kolab'&&o.collab&&emp(o.collab)){const p=proj(o.pid);if(p)p.thread.push({who:emp(o.emp)?emp(o.emp).name:'-',kind:'serah-terima',text:`Meminta masukan dari ${emp(o.collab).name} untuk "${o.title}"`,t:new Date().toISOString()})}
+save();closeSheet();render()},
+rev(f,e){const t=S.tasks.find(t=>t.id===e.dataset.id);t.status='revisi';t.progress=Math.min(t.progress,80);if(f.get('note'))t.notes.push(f.get('note'));log(`CEO meminta revisi ${t.code}`);save();closeSheet();render()},
+proj(f){if(!P.proj.size)return toast('Pilih minimal satu anggota tim');const team=[...P.proj];let l=f.get('leader');if(!team.includes(l))team.push(l);const p={id:uid('p'),code:'AE-'+String(++S.seq.p).padStart(3,'0'),title:f.get('title'),cat:f.get('cat'),obj:f.get('obj'),exp:f.get('exp'),pri:f.get('pri'),deadline:f.get('deadline'),leader:l,team,status:'Draf',created:new Date().toISOString(),thread:[]};S.projects.push(p);log('Proyek baru '+p.code);P.proj.clear();save();closeSheet();location.hash='projects/'+p.id;render();if(f.get('auto'))A.gen({id:p.id})},
+thread(f,e){const p=proj(e.dataset.id);p.thread.push({who:f.get('who'),kind:f.get('kind'),text:f.get('text'),t:new Date().toISOString()});save();render()},
+meet(f){if(!P.meet.size)return toast('Pilih minimal satu peserta');S.meetings.push({id:uid('m'),code:'M-'+String(++S.seq.m).padStart(3,'0'),title:f.get('title'),type:f.get('type'),agenda:f.get('agenda'),ids:[...P.meet],start:new Date().toISOString(),status:'live',ops:[],sum:'',dec:'',act:[]});log('Meeting dimulai: '+f.get('title'));P.meet.clear();save();render()},
+endm(f){const m=S.meetings.find(m=>m.status==='live');Object.assign(m,{status:'done',end:new Date().toISOString(),sum:f.get('sum'),dec:f.get('dec'),act:csv(f.get('act').replace(/,/g,';').replace(/;/g,'\n'))});log('Meeting selesai: '+m.title);save();render();toast('Ringkasan meeting disimpan')},
+chat(f){const t=f.get('text'),c=UI.chan;(S.chats[c]=S.chats[c]||[]).push({from:'ceo',text:t});save();render();
+const who=c==='team'?relevant(t):[emp(c)];setTimeout(()=>{who.forEach(e=>(S.chats[c]=S.chats[c]||[]).push({from:e.id,text:replyFor(e,t)}));save();if(location.hash.startsWith('#chat'))render()},500)},
+fin(f){S.fin.unshift({id:uid('f'),type:f.get('type'),amt:+f.get('amt'),note:f.get('note'),date:today()});log('Transaksi dicatat: '+f.get('note'));save();render()},
+co(f){Object.assign(S.company,{name:f.get('name'),ceo:f.get('ceo'),desc:f.get('desc'),theme:f.get('theme'),cur:f.get('cur'),level:+f.get('level')});save();applyTheme();render();toast('Perusahaan disimpan')},
+emp(f,e){const o={name:f.get('name'),pos:f.get('pos'),dept:f.get('dept'),room:f.get('room'),color:f.get('color'),desc:f.get('desc'),skills:csv(f.get('skills')),pers:csv(f.get('pers')),style:f.get('style'),resp:f.get('resp').split('\n').map(x=>x.trim()).filter(Boolean)};
+if(e.dataset.id)Object.assign(emp(e.dataset.id),o);else{const sk=o.skills.slice(0,3).join(', ')||'bidang saya';S.emps.push(Object.assign(o,{id:uid('e'),outs:['Laporan hasil kerja'],open:'Baik, CEO.',ask:`Sebagai ${o.pos}, saya mulai dari memahami tujuan, menyusun langkah dan hasil yang diharapkan, lalu mengerjakannya dengan keahlian saya (${sk}).`,stance:`Dari sisi ${o.pos}, saya menilai berdasarkan tanggung jawab saya: ${o.resp[0]||'sesuai peran'}.`,op:`Untuk "{t}", saya akan menilai dari sudut ${o.pos} dan memberi rekomendasi sesuai keahlian saya.`}))}
+log(`Profil ${o.name} ${e.dataset.id?'diperbarui':'ditambahkan'}`);save();closeSheet();buildNav();render()}};
+
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-a]');if(!a)return;const f=A[a.dataset.a];if(f){if(a.tagName==='A'&&a.dataset.a!=='chatw')ev.preventDefault();f(a.dataset,a)}});
+document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;if(F[f.dataset.f])F[f.dataset.f](new FormData(f),f)});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.c==='range')$('#pv').textContent=t.value});
+document.addEventListener('change',ev=>{const t=ev.target,c=t.dataset.c;if(!c)return;
+if(c==='pst'){const p=proj(t.dataset.id);p.status=t.value;log(`${p.code} → ${t.value}`);save();render()}
+if(c==='rn'){room(t.dataset.id).name=t.value||room(t.dataset.id).name;save();toast('Nama ruangan disimpan')}
+if(c==='rf'){room(t.dataset.id).fn=t.value;save();toast('Fungsi ruangan disimpan')}
+if(c==='logo'&&t.files[0]){const fl=t.files[0];if(fl.size>307200)return toast('Logo terlalu besar (maks. 300 KB)');const r=new FileReader();r.onload=()=>{S.company.logo=r.result;save();render()};r.readAsDataURL(fl)}
+if(c==='imp'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.emps||!d.company)throw 0;S=d;save();applyTheme();buildNav();render();toast('Data diimpor')}catch(e){toast('File tidak valid')}};r.readAsText(t.files[0])}});
+window.addEventListener('hashchange',()=>{closeSheet();render()});
+load();applyTheme();buildNav();render();
+</script>
+</body>
+</html>
