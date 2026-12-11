@@ -10,7 +10,8 @@ MODEL = os.getenv("MODEL", "claude-sonnet-5-5")
 CEO_PASSWORD = os.environ["CEO_PASSWORD"]
 SECRET = os.environ["APP_SECRET"].encode()
 DAILY_CAP = int(os.getenv("DAILY_TOKEN_CAP", "300000"))  # batas token/hari (input+output)
-USAGE_FILE = pathlib.Path("usage.json")
+# Di Vercel hanya /tmp yang bisa ditulis, dan isinya sementara.
+USAGE_FILE = pathlib.Path(os.getenv("USAGE_FILE", "/tmp/usage.json" if os.getenv("VERCEL") else "usage.json"))
 
 client = anthropic.Anthropic()  # membaca ANTHROPIC_API_KEY dari environment
 app = FastAPI()
@@ -135,5 +136,7 @@ def chat(c: ChatIn, authorization: str | None = Header(None)):
     return {"text": text, "tokens": {"in": r.usage.input_tokens, "out": r.usage.output_tokens}}
 
 
-# Sajikan aplikasi kantor virtual dari folder static/ (harus paling akhir)
-app.mount("/", StaticFiles(directory="static", html=True), name="static")
+# Lokal: sajikan folder public/ lewat FastAPI (harus paling akhir).
+# Di Vercel: folder public/ disajikan otomatis oleh Vercel, jadi tidak boleh di-mount.
+if not os.getenv("VERCEL"):
+    app.mount("/", StaticFiles(directory="public", html=True), name="static")
