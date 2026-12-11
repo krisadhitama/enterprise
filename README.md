@@ -27,3 +27,7 @@ Catatan: login masih satu akun CEO. Tampilan (public/index.html) belum terhubung
 - Vercel > Project > Storage (Marketplace) > Neon > Install > pilih paket > buat database > sambungkan ke project (Production) > Redeploy.
 - Integrasi menyuntikkan DATABASE_URL otomatis. Tabel dibuat sendiri saat pertama dipakai.
 - Setelah login, aplikasi memuat dan menyimpan seluruh data (tugas, proyek, chat, laporan, pengaturan) ke database.
+
+## Pencarian web (Tavily)
+- Isi kunci dari Pengaturan > Pencarian web, atau lewat variabel TAVILY_API_KEY. Kunci dari Pengaturan disimpan terenkripsi (kunci enkripsi diturunkan dari APP_SECRET); jika APP_SECRET diganti, simpan ulang kunci Tavily.
+- DAILY_SEARCH_CAP membatasi pencarian per hari.
