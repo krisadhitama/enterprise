@@ -1,6 +1,12 @@
 """Backend Adhitama Enterprise: login CEO + chat karyawan lewat Claude API."""
 import os, time, hmac, hashlib, json, pathlib, datetime
 from typing import Literal
+
+from dotenv import load_dotenv
+
+# Membaca konfigurasi dari file .env
+load_dotenv()
+
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
