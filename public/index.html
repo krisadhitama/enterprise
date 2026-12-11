@@ -142,7 +142,7 @@ tasks:[],log:[{t:n,x:'Perusahaan dibuat dari Master Blueprint dan profil karyawa
 let S,UI={room:null,chan:'team',filter:'all',pf:'all'},persist=true,lastPos={};
 const P={cmd:new Set(),proj:new Set(),meet:new Set()};
 function load(){try{const j=localStorage.getItem(KEY);if(j){S=JSON.parse(j);return}}catch(e){persist=false}S=defaults()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){persist=false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){persist=false}schedulePush()}
 function log(x){S.log.unshift({t:new Date().toISOString(),x});S.log=S.log.slice(0,200)}
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2400)}
 
@@ -175,23 +175,40 @@ function ask(msg,cb){window._ask=cb;sheet('Konfirmasi',`<p>${X(msg)}</p><div cla
 /* ---------- KONEKSI BACKEND ---------- */
 let API=null,TOK='';try{TOK=sessionStorage.getItem('adh_tok')||''}catch(e){}
 const live=()=>!!(API&&TOK);
-async function api(path,body){const h={'content-type':'application/json'};if(TOK)h.authorization='Bearer '+TOK;
-const r=await fetch(path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});
+async function api(path,body,method){const h={'content-type':'application/json'};if(TOK)h.authorization='Bearer '+TOK;
+const r=await fetch(path,{method:method||(body?'POST':'GET'),headers:h,body:body?JSON.stringify(body):undefined});
 let j={};try{j=await r.json()}catch(e){}
 if(r.status===401&&path!=='/api/login'){TOK='';try{sessionStorage.removeItem('adh_tok')}catch(e){}loginSheet();render()}
-if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:('Error '+r.status));return j}
-async function detect(){try{const r=await fetch('/api/health');const j=await r.json();if(j&&j.ok){API=j;if(!TOK)loginSheet()}}catch(e){API=null}render()}
+if(!r.ok){const er=new Error(typeof j.detail==='string'?j.detail:((j.detail&&j.detail.message)||('Error '+r.status)));er.status=r.status;er.detail=j.detail;throw er}return j}
+async function detect(){try{const r=await fetch('/api/health');const j=await r.json();if(j&&j.ok){API=j;if(!TOK)loginSheet()}}catch(e){API=null}render();if(live())syncLoad()}
 function loginSheet(){sheet('Login CEO','<p class="sm mut">Masukkan kata sandi CEO untuk mengaktifkan chat AI. Tanpa login, aplikasi tetap berjalan dalam mode simulasi.</p><form data-f="login"><label>Kata sandi<input type="password" name="pw" required autocomplete="current-password"></label><button class="btn pri">Masuk</button></form>')}
 const pfl=e=>({name:e.name,pos:e.pos,dept:e.dept||'',pers:e.pers.slice(0,12),skills:e.skills.slice(0,15),resp:e.resp.slice(0,12),style:e.style||'',focus:e.focus||''});
 const taskSum=e=>S.tasks.filter(t=>t.emp===e.id&&t.status!=='selesai').slice(0,10).map(t=>`${t.code} ${t.title} — ${TS[t.status][0]}, ${t.progress}%`);
 const call=(e,text,hist)=>api('/api/chat',{emp:pfl(e),company:S.company.name,ceo:S.company.ceo,tasks:taskSum(e),history:hist||[],text:text.slice(0,3900)});
 function banner(){const ok='border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)';
-if(live())return`<div class="banner" style="${ok}">Terhubung ke Claude (${X(API.model)}). Chat dan pendapat meeting memakai AI sungguhan. Tugas, progres, dan hasil tetap Anda catat manual. Data tersimpan di browser ini saja. <a href="#settings" style="text-decoration:underline">Detail sistem</a></div>`;
+if(live())return`<div class="banner" style="${ok}">Terhubung ke Claude (${X(API.model)}). Chat dan pendapat meeting memakai AI sungguhan. Tugas, progres, dan hasil tetap Anda catat manual. <span class="syncl">${syncLabel()}</span>. <a href="#settings" style="text-decoration:underline">Detail sistem</a></div>`;
 if(API)return`<div class="banner">Backend aktif, tetapi Anda belum login, jadi chat masih simulasi. <button class="btn sm" data-a="lg">Login CEO</button></div>`;
 return`<div class="banner">Mode demo: backend tidak terdeteksi, chat masih simulasi. Data tersimpan ${persist?'di browser ini saja':'sementara (penyimpanan browser tidak tersedia)'}. <a href="#settings" style="text-decoration:underline">Detail sistem</a></div>`}
 function chatBanner(){if(live())return`<div class="banner" style="border-color:var(--ok);color:var(--ok)">Chat terhubung ke Claude (${X(API.model)}). Balasan dihasilkan AI sesuai peran. Data profil dan ringkasan tugas karyawan dikirim ke server dan ke Claude API.</div>`;
 return`<div class="banner">Chat masih simulasi. Balasan dibuat dari template jabatan, keahlian, kepribadian, dan tugas yang tercatat. Ini bukan AI sungguhan.${API?' Backend aktif: login CEO untuk mengaktifkan AI.':''}</div>`}
 async function usage(){try{const j=await api('/api/usage');const rows=Object.entries(j.today),tot=rows.reduce((a,r)=>a+r[1].in+r[1].out,0);const el=$('#usg');if(el)el.innerHTML=`Pemakaian token hari ini: <b>${tot.toLocaleString('id-ID')}</b> dari batas ${j.cap.toLocaleString('id-ID')}.${rows.map(r=>`<br>${X(r[0])}: ${(r[1].in+r[1].out).toLocaleString('id-ID')}`).join('')}<br><i>Di Vercel angka ini bersifat sementara; andalkan dasbor Claude Console untuk biaya sebenarnya.</i>`}catch(e){const el=$('#usg');if(el)el.textContent='Pemakaian tidak dapat dimuat.'}}
+
+/* ---------- SINKRON DATABASE ---------- */
+let SV=0,SYNC='off',LASTERR='',syncT=null,dirty=false,syncing=false;
+const syncLabel=()=>({off:'Database: nonaktif (login diperlukan)',saving:'Menyimpan ke database…',ok:'Tersimpan di database (versi '+SV+')',err:'Gagal menyimpan ke database: '+LASTERR,conflict:'Konflik: data di database lebih baru'}[SYNC]);
+function paintSync(){document.querySelectorAll('.syncl').forEach(el=>el.textContent=syncLabel())}
+function schedulePush(){if(!live())return;dirty=true;SYNC='saving';clearTimeout(syncT);syncT=setTimeout(push,1500);paintSync()}
+async function push(){if(!live()||syncing)return;syncing=true;dirty=false;
+try{const j=await api('/api/state',{data:S,base:SV},'PUT');SV=j.version;SYNC=dirty?'saving':'ok'}
+catch(e){if(e.status===409){SYNC='conflict';conflictSheet(e.detail&&e.detail.version)}else{SYNC='err';LASTERR=e.message}}
+syncing=false;if(dirty&&SYNC!=='conflict')schedulePush();paintSync()}
+async function syncLoad(){if(!live()||syncing||dirty)return;
+try{const j=await api('/api/state');
+if(j.data&&j.version!==SV){if(SV===0){try{localStorage.setItem(KEY+'_backup_lokal',JSON.stringify(S))}catch(e){}}S=j.data;SV=j.version;SYNC='ok';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}applyTheme();buildNav();render()}
+else if(!j.data){SV=0;await push()}else SYNC='ok'}
+catch(e){SYNC='err';LASTERR=e.message}paintSync()}
+function conflictSheet(v){window._cv=v;sheet('Konflik data','<p>Data di database lebih baru daripada yang ada di perangkat ini, mungkin diubah dari perangkat lain.</p><div class="row"><button class="btn pri" data-a="cuse">Pakai data database</button><button class="btn bad" data-a="cover">Timpa dengan data perangkat ini</button></div>')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live())syncLoad()});
 
 /* ---------- ROUTER ---------- */
 function render(){const [r='home',a]=location.hash.slice(1).split('/');const route=NAV.some(n=>n[0]===r)?r:'home';
@@ -332,8 +349,8 @@ return`<h1>Pengaturan</h1><p class="sub">Semua identitas dan struktur dapat diub
 <div class="row" style="margin-bottom:12px"><div class="logo">${c.logo?`<img src="${c.logo}" alt="">`:X(c.name.slice(0,2).toUpperCase())}</div><label style="margin:0;flex:1">Logo (maks. 300 KB)<input type="file" accept="image/*" data-c="logo"></label>${c.logo?'<button type="button" class="btn sm" data-a="dlogo">Hapus logo</button>':''}</div><button class="btn pri">Simpan perusahaan</button></form><p class="sm mut">Level otonomi hanya tersimpan sebagai preferensi; belum ada AI yang bekerja otomatis.</p></div>
 <div class="card"><div class="row"><h2 class="sp" style="margin:0">Karyawan</h2><button class="btn pri sm" data-a="empn">Tambah karyawan</button></div>${S.emps.map(e=>`<div class="item" style="cursor:default">${av(e,34)}<div class="sp"><b>${X(e.name)}</b><div class="sm mut">${X(e.pos)} · ${X(room(e.room).name)}</div></div><button class="btn sm" data-a="empe" data-id="${e.id}">Edit</button><button class="btn sm bad" data-a="empd" data-id="${e.id}">Hapus</button></div>`).join('')}</div>
 <div class="card"><h2>Ruangan</h2>${S.rooms.map(r=>`<div class="row" style="margin-bottom:8px"><input data-c="rn" data-id="${r.id}" value="${X(r.name)}" style="flex:1;min-width:150px;margin:0" aria-label="Nama ruangan"><input data-c="rf" data-id="${r.id}" value="${X(r.fn)}" style="flex:1;min-width:150px;margin:0" aria-label="Fungsi ruangan"></div>`).join('')}<p class="sm mut">Nama dan fungsi ruangan dapat diubah. Penempatan karyawan diatur di form edit karyawan. Tata letak 13 ruangan bersifat tetap pada versi ini.</p></div>
-<div class="card"><h2>Data</h2><div class="row"><button class="btn" data-a="exp">Ekspor JSON</button><label class="btn" style="margin:0;cursor:pointer">Impor JSON<input type="file" accept="application/json" data-c="imp" style="display:none"></label><button class="btn bad" data-a="reset">Reset ke blueprint</button></div></div>
-<div class="card"><h2>Status sistem</h2><div class="sm"><p>${persist?'✔':'✖'} Penyimpanan lokal browser (hanya perangkat ini)</p><p>${API?'✔':'✖'} Backend ${API?'aktif (model '+X(API.model)+')':'tidak terdeteksi'}</p><p>${live()?'✔':'✖'} Login CEO ${live()?'berhasil':'belum login'}${API&&!live()?' <button class="btn sm" data-a="lg">Login</button>':''}</p><p>${live()?'✔':'✖'} Chat dan pendapat meeting memakai Claude${live()?'':' (saat ini simulasi template)'}</p><p>✖ Database permanen dan sinkronisasi antarperangkat — belum ada</p><p>✖ Pengerjaan tugas otomatis dan koordinasi antarkaryawan oleh AI — belum ada</p>${live()?'<div id="usg" class="sm mut" style="margin:8px 0">Memuat pemakaian token…</div><button class="btn sm" data-a="out">Keluar</button>':''}<p class="mut">Langkah berikutnya sesuai blueprint bagian 14: database permanen, memori per karyawan, dan antrean tugas agar karyawan dapat mengerjakan tugas, bukan hanya mengobrol.</p></div></div>`}
+<div class="card"><h2>Data</h2>${live()?'<p class="sm"><span class="syncl">'+syncLabel()+'</span></p><div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="pushnow">Simpan ke database sekarang</button><button class="btn sm" data-a="pullnow">Muat dari database</button></div>':'<p class="sm mut">Login untuk menyimpan data ke database.</p>'}<div class="row"><button class="btn" data-a="exp">Ekspor JSON</button><label class="btn" style="margin:0;cursor:pointer">Impor JSON<input type="file" accept="application/json" data-c="imp" style="display:none"></label><button class="btn bad" data-a="reset">Reset ke blueprint</button></div></div>
+<div class="card"><h2>Status sistem</h2><div class="sm"><p>${persist?'✔':'✖'} Penyimpanan lokal browser (hanya perangkat ini)</p><p>${API?'✔':'✖'} Backend ${API?'aktif (model '+X(API.model)+')':'tidak terdeteksi'}</p><p>${live()?'✔':'✖'} Login CEO ${live()?'berhasil':'belum login'}${API&&!live()?' <button class="btn sm" data-a="lg">Login</button>':''}</p><p>${live()?'✔':'✖'} Chat dan pendapat meeting memakai Claude${live()?'':' (saat ini simulasi template)'}</p><p>${live()&&SYNC==='ok'?'✔':'✖'} Database permanen <span class="syncl">${live()?syncLabel():'(login diperlukan)'}</span></p><p>✖ Pengerjaan tugas otomatis dan koordinasi antarkaryawan oleh AI — belum ada</p>${live()?'<div id="usg" class="sm mut" style="margin:8px 0">Memuat pemakaian token…</div><button class="btn sm" data-a="out">Keluar</button>':''}<p class="mut">Langkah berikutnya sesuai blueprint bagian 14: database permanen, memori per karyawan, dan antrean tugas agar karyawan dapat mengerjakan tugas, bukan hanya mengobrol.</p></div></div>`}
 function empForm(e){const n=!e;e=e||{name:'',full:'',focus:'',pos:'',dept:'',room:'res',color:'#4aa3ff',desc:'',pers:[],skills:[],resp:[],style:''};
 return`<form data-f="emp" data-id="${n?'':e.id}"><label>Nama panggilan<input name="name" required value="${X(e.name)}"></label><label>Nama lengkap<input name="full" value="${X(e.full||'')}"></label><label>Jabatan<input name="pos" required value="${X(e.pos)}"></label><label>Departemen<input name="dept" value="${X(e.dept)}"></label>
 <div class="g2" style="gap:0 12px"><label>Ruang kerja<select name="room">${opts(S.rooms.map(r=>[r.id,r.name]),e.room)}</select></label><label>Warna avatar<input type="color" name="color" value="${e.color}" style="height:40px;padding:3px"></label></div>
@@ -342,7 +359,7 @@ return`<form data-f="emp" data-id="${n?'':e.id}"><label>Nama panggilan<input nam
 /* ---------- ACTIONS ---------- */
 const csv=s=>s.split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
 function mkTask(o){const t=Object.assign({id:uid('t'),code:'T-'+String(++S.seq.t).padStart(3,'0'),pid:'',title:'',desc:'',goal:'',exp:'',emp:'',pri:'Sedang',deadline:'',status:'baru',progress:0,collab:'',result:'',notes:[]},o);S.tasks.push(t);return t}
-const A={lg(){loginSheet()},out(){TOK='';try{sessionStorage.removeItem('adh_tok')}catch(e){}render();toast('Anda sudah keluar')},
+const A={lg(){loginSheet()},async cuse(){closeSheet();dirty=false;SV=0;await syncLoad()},async cover(){closeSheet();SV=window._cv||SV;await push()},async pushnow(){clearTimeout(syncT);await push();toast(syncLabel())},async pullnow(){dirty=false;SV=0;await syncLoad();toast(syncLabel())},out(){TOK='';SYNC='off';SV=0;try{sessionStorage.removeItem('adh_tok')}catch(e){}render();toast('Anda sudah keluar')},
 close:closeSheet,yes(){closeSheet();window._ask&&window._ask()},
 pk(d){const s=P[d.g];s.has(d.id)?s.delete(d.id):s.add(d.id);pick(d.g)},pkall(d){S.emps.forEach(e=>P[d.g].add(e.id));pick(d.g)},pknone(d){P[d.g].clear();pick(d.g)},
 emp(d){location.hash='employees/'+d.id},
@@ -378,7 +395,7 @@ empd(d){const e=emp(d.id);ask(`Hapus ${e.name}? Tugasnya akan menjadi belum ditu
 exp(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='adhitama-backup.json';a.click();toast('Ekspor dimulai (jika browser mengizinkan unduhan)')},
 reset(){ask('Semua data akan diganti dengan blueprint awal. Lanjutkan?',()=>{S=defaults();save();applyTheme();buildNav();location.hash='home';render()})}};
 
-const F={async login(f){try{const j=await api('/api/login',{password:f.get('pw')});TOK=j.token;try{sessionStorage.setItem('adh_tok',TOK)}catch(e){}closeSheet();render();toast('Login berhasil')}catch(er){toast(er.message)}},
+const F={async login(f){try{const j=await api('/api/login',{password:f.get('pw')});TOK=j.token;try{sessionStorage.setItem('adh_tok',TOK)}catch(e){}closeSheet();render();toast('Login berhasil');syncLoad()}catch(er){toast(er.message)}},
 cmd(f,e){if(!P.cmd.size)return toast('Pilih minimal satu karyawan');const text=f.get('text'),ids=[...P.cmd],base={pri:f.get('pri'),deadline:f.get('deadline')||''};let pid='';
 if(ids.length>1){const code='AE-'+String(++S.seq.p).padStart(3,'0');const p={id:uid('p'),code,title:text.slice(0,70),cat:'Seluruh Perusahaan',obj:text,exp:'Sesuai instruksi CEO',pri:base.pri,deadline:base.deadline,leader:ids.includes('e1')?'e1':ids[0],team:ids,status:'Dalam Proses',created:new Date().toISOString(),thread:[{who:'CEO',kind:'instruksi',text,t:new Date().toISOString()}]};S.projects.push(p);pid=p.id}
 ids.forEach(i=>mkTask(Object.assign({pid,title:text.slice(0,70),desc:text,emp:i},base)));log(`Instruksi CEO untuk ${ids.map(i=>emp(i).name).join(', ')}: ${text.slice(0,60)}`);P.cmd.clear();save();render();toast('Instruksi dikirim')},

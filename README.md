@@ -15,4 +15,15 @@ Tes chat lewat terminal:
    curl -s -X POST localhost:8000/api/chat -H 'content-type: application/json' -H 'authorization: Bearer TOKEN' \
      -d '{"emp":{"name":"Victoria","pos":"Head of Market Intelligence","pers":["Analitis","Skeptis"],"skills":["Riset pasar"]},"text":"Apa risiko terbesar memilih niche tanpa data permintaan?"}'
 
-Catatan: login masih satu akun CEO. Tampilan (static/index.html) belum terhubung ke /api/chat; itu langkah berikutnya.
+Catatan: login masih satu akun CEO. Tampilan (public/index.html) belum terhubung ke /api/chat; itu langkah berikutnya.
+
+## Deploy ke Vercel
+- Letakkan main.py, requirements.txt, dan folder public/ di ROOT repository (bukan di dalam subfolder).
+- Isi ANTHROPIC_API_KEY, CEO_PASSWORD, APP_SECRET, MODEL, DAILY_TOKEN_CAP di Vercel > Project > Settings > Environment Variables, lalu Redeploy.
+- Jangan upload file .env ke Git.
+- Cek https://NAMA-ANDA.vercel.app/api/health
+
+## Database (Neon Postgres)
+- Vercel > Project > Storage (Marketplace) > Neon > Install > pilih paket > buat database > sambungkan ke project (Production) > Redeploy.
+- Integrasi menyuntikkan DATABASE_URL otomatis. Tabel dibuat sendiri saat pertama dipakai.
+- Setelah login, aplikasi memuat dan menyimpan seluruh data (tugas, proyek, chat, laporan, pengaturan) ke database.
