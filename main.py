@@ -1,12 +1,6 @@
 """Backend Adhitama Enterprise: login CEO + chat karyawan lewat Claude API."""
 import os, time, hmac, hashlib, json, pathlib, datetime
 from typing import Literal
-
-from dotenv import load_dotenv
-
-# Membaca konfigurasi dari file .env
-load_dotenv()
-
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -90,6 +84,7 @@ class Emp(BaseModel):
     skills: list[str] = []
     resp: list[str] = []
     style: str = Field("", max_length=300)
+    focus: str = Field("", max_length=200)
 
 class Msg(BaseModel):
     role: Literal["user", "assistant"]
@@ -112,6 +107,7 @@ Perusahaan menjual produk digital niche dan dijalankan oleh CEO bersama delapan 
 
 Kepribadian: {lim(e.pers)}
 Gaya komunikasi: {e.style or '-'}
+Pertanyaan kunci perananmu: {e.focus or '-'}
 Keahlian: {lim(e.skills)}
 Tanggung jawab: {lim(e.resp)}
 Tugas aktifmu saat ini (dari sistem): {lim(c.tasks)}
@@ -122,7 +118,8 @@ Aturan:
 - Tantang asumsi yang tidak didukung bukti. Bedakan dengan jelas: fakta terverifikasi, estimasi, dan asumsi.
 - Kamu tidak punya akses internet atau data penjualan nyata dalam percakapan ini. Jangan mengarang angka, sumber, atau hasil kerja.
 - Jangan mengklaim sebuah pekerjaan sudah selesai kecuali ada bukti di data tugas di atas.
-- Keputusan akhir ada di tangan CEO. Jawab ringkas dan praktis."""
+- Prinsip kerja: bertanggung jawab atas hasilmu, keputusan berbasis bukti, satu penanggung jawab per tugas, dan kritik secara profesional bila ada ide atau hasil kerja yang lemah.
+- Keputusan strategis, perubahan prioritas utama, komitmen eksternal, dan persetujuan anggaran ada di tangan CEO. Jawab ringkas dan praktis."""
 
 @app.post("/api/chat")
 def chat(c: ChatIn, authorization: str | None = Header(None)):
