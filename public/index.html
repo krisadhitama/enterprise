@@ -80,6 +80,7 @@ textarea{min-height:76px;resize:vertical}input[type=range]{padding:0;accent-colo
 @keyframes bob{50%{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.bob,.bob2,.sh{animation:none}.iso .ag{transition:none}}
 pre.rp{white-space:pre-wrap;font:inherit;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0;max-height:55vh;overflow:auto}
+.m p{margin:0 0 8px}.m p:last-child{margin:0}.m ul,.m ol{margin:4px 0 8px;padding-left:20px}.m li{margin:3px 0}.m code{background:var(--line);padding:1px 5px;border-radius:5px;font-size:12px}
 .msgs{display:flex;flex-direction:column;gap:8px;min-height:240px;max-height:52vh;overflow:auto;padding:4px 0 10px}
 .m{max-width:85%;padding:9px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
 .m.me{align-self:flex-end;background:color-mix(in srgb,var(--ac) 22%,transparent);border-color:var(--ac)}
@@ -207,16 +208,123 @@ catch(e){if(e.status===409){SYNC='conflict';conflictSheet(e.detail&&e.detail.ver
 syncing=false;if(dirty&&SYNC!=='conflict')schedulePush();paintSync()}
 async function syncLoad(){if(!live()||syncing||dirty)return;
 try{const j=await api('/api/state');
-if(j.data&&j.version!==SV){if(SV===0){try{localStorage.setItem(KEY+'_backup_lokal',JSON.stringify(S))}catch(e){}}S=j.data;SV=j.version;SYNC='ok';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}applyTheme();buildNav();render()}
+if(j.data&&j.version!==SV){const first=SV===0;if(SV===0){try{localStorage.setItem(KEY+'_backup_lokal',JSON.stringify(S))}catch(e){}}S=j.data;SV=j.version;SYNC='ok';if(first&&fixRuns())save();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}applyTheme();buildNav();render()}
 else if(!j.data){SV=0;await push()}else SYNC='ok'}
 catch(e){SYNC='err';LASTERR=e.message}paintSync()}
 function conflictSheet(v){window._cv=v;sheet('Konflik data','<p>Data di database lebih baru daripada yang ada di perangkat ini, mungkin diubah dari perangkat lain.</p><div class="row"><button class="btn pri" data-a="cuse">Pakai data database</button><button class="btn bad" data-a="cover">Timpa dengan data perangkat ini</button></div>')}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live())syncLoad()});
 
+function md(t){const lines=X(t).split('\n');let out='',list=null;
+const inl=x=>x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)([^*]+?)\*(?!\*)/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');
+const close=()=>{if(list){out+='</'+list+'>';list=null}};
+for(const ln of lines){let m;
+if(!ln.trim()||/^\s*[-*_]{3,}\s*$/.test(ln)){close();continue}
+if(m=ln.match(/^\s*[-*•]\s+(.*)/)){if(list!=='ul'){close();out+='<ul>';list='ul'}out+='<li>'+inl(m[1])+'</li>';continue}
+if(m=ln.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=='ol'){close();out+='<ol>';list='ol'}out+='<li>'+inl(m[1])+'</li>';continue}
+close();
+if(m=ln.match(/^#{1,4}\s+(.*)/)){out+='<p><b>'+inl(m[1])+'</b></p>';continue}
+out+='<p>'+inl(ln)+'</p>'}
+close();return out}
+/* ---------- PENGERJAAN OTOMATIS & KOORDINASI ---------- */
+let RUNNING=false,ABORT=false;
+const cut=(x,n)=>String(x||'').slice(0,n);
+function busy(m){const el=$('#toast');clearTimeout(toast.h);if(m){el.textContent=m;el.hidden=false}else el.hidden=true}
+const webOK=e=>!!(CFG&&CFG.tavily&&CFG.tavily.set&&canWeb(e));
+const projInfo=p=>p?`${p.code} — ${p.title}\nTujuan: ${p.obj||'-'}\nHasil diharapkan: ${p.exp||'-'}\nPrioritas: ${p.pri}${p.deadline?'\nDeadline: '+p.deadline:''}`:'Tanpa proyek';
+const work=(e,mode,task,context,pid,web)=>api('/api/work',{emp:pfl(e),company:S.company.name,ceo:S.company.ceo,mode,project:cut(projInfo(proj(pid)),1400),task:cut(task,8800),context:cut(context,17500),tasks:taskSum(e),web:!!web,max_searches:3});
+function taskBrief(t){const e=emp(t.emp);let s=`Kode: ${t.code}\nJudul: ${t.title}\nDeskripsi: ${t.desc||'-'}\nTujuan: ${t.goal||'-'}\nHasil yang diharapkan: ${t.exp||'-'}\nPrioritas: ${t.pri}${t.deadline?'\nDeadline: '+t.deadline:''}\nOutput wajib perananmu: ${e?e.outs.join(', '):'-'}`;
+if(t.result)s+=`\n\nDRAF SEBELUMNYA (revisi dari ini):\n${cut(t.result,3500)}`;
+if(t.notes.length)s+=`\n\nCATATAN REVISI CEO:\n${t.notes.join('\n')}`;
+if(t.review)s+=`\n\nKRITIK REKAN:\n${cut(t.review,1200)}`;return s}
+const peerCtx=t=>t.pid?S.tasks.filter(x=>x.pid===t.pid&&x.id!==t.id&&x.result&&emp(x.emp)).map(x=>`### ${emp(x.emp).name} (${emp(x.emp).pos}) — ${x.title}\n${cut(x.result,1500)}`).join('\n\n'):'';
+const coordOf=p=>emp(p.leader)||S.emps[0];
+const thr=(p,who,kind,text)=>{if(p)p.thread.push({who,kind,text:cut(String(text).replace(/\s+/g,' '),240),t:new Date().toISOString()})};
+async function runTask(id,arahan){const t=S.tasks.find(x=>x.id===id),e=t&&emp(t.emp);if(!e)throw new Error('Tugas belum ditugaskan ke karyawan.');
+const prev=t.status,p=proj(t.pid);t.status='kerja';t.progress=Math.max(t.progress,20);save();
+try{busy(`${e.name} sedang mengerjakan ${t.code}…`);
+const j=await work(e,'task',taskBrief(t)+(arahan?`\n\nARAHAN KOORDINATOR:\n${arahan}`:''),peerCtx(t),t.pid,webOK(e));
+t.result=j.text;t.src=j.sources||[];t.ai=true;t.runs=(t.runs||0)+1;t.status='setuju';t.progress=90;t.collab='';
+log(`${e.name} menyelesaikan draf ${t.code} (AI)${j.searches?`, ${j.searches} pencarian web`:''}`);thr(p,e.name,'hasil',`Draf ${t.code} selesai: ${j.text}`);save();return j}
+catch(er){t.status=prev==='kerja'?'baru':prev;save();throw er}finally{busy('')}}
+async function planProject(pid){if(RUNNING)return toast('Masih ada proses AI yang berjalan.');
+const p=proj(pid),co=coordOf(p);if(!co)return toast('Tidak ada karyawan.');
+const T=S.tasks.filter(t=>t.pid===pid&&t.emp&&t.emp!==co.id&&t.status!=='selesai');
+if(!T.length)return toast('Belum ada tugas untuk karyawan lain. Buat tugas per anggota tim dulu.');
+RUNNING=true;p.run={status:'planning',steps:[],review:!!(p.run&&p.run.review)};render();
+let ct=S.tasks.find(t=>t.pid===pid&&t.emp===co.id&&t.status!=='selesai');
+try{busy(`${co.name} menyusun rencana…`);
+if(!ct)ct=mkTask({pid,title:`Rencana kerja — ${p.title}`,emp:co.id,pri:p.pri,exp:'Rencana kerja'});
+ct.status='kerja';p.run.planTask=ct.id;save();
+const list=T.map(t=>`${t.code} | ${emp(t.emp).name} (${emp(t.emp).pos}) | ${t.title} | hasil diharapkan: ${t.exp||'-'}`).join('\n');
+const j=await work(co,'plan',`Susun rencana eksekusi untuk tugas-tugas berikut.\n\n${list}\n\nKaryawan yang tersedia sebagai peninjau: ${S.emps.map(e=>e.name).join(', ')}.`,'',pid,false);
+let pl=null;try{pl=JSON.parse((j.text.match(/\{[\s\S]*\}/)||[''])[0])}catch(e){}
+const codes=T.map(t=>t.code);
+let order=pl&&Array.isArray(pl.urutan)?pl.urutan.filter(c=>codes.includes(c)):[];
+[...T].sort((a,b)=>S.emps.findIndex(x=>x.id===a.emp)-S.emps.findIndex(x=>x.id===b.emp)).forEach(t=>{if(!order.includes(t.code))order.push(t.code)});
+order=[...new Set(order)];
+const clean=o=>{const r={};if(o&&typeof o==='object')Object.keys(o).forEach(k=>{if(codes.includes(k)&&typeof o[k]==='string')r[k]=cut(o[k],400)});return r};
+const sum=pl&&typeof pl.ringkasan==='string'?pl.ringkasan:cut(j.text,900);
+p.run={status:'ready',review:p.run.review,coord:co.id,planTask:ct.id,plan:{ringkasan:sum,arahan:clean(pl&&pl.arahan),peninjau:clean(pl&&pl.peninjau)},steps:order.map(c=>({code:c,st:'wait'}))};
+ct.result=`RENCANA KERJA (draf AI)\n\n${sum}\n\nUrutan: ${order.join(' → ')}`;ct.ai=true;ct.status='setuju';ct.progress=90;
+log(`${co.name} menyusun rencana ${p.code}`);thr(p,co.name,'analisis',`Rencana kerja: ${sum}`);save()}
+catch(er){p.run=null;if(ct&&ct.status==='kerja')ct.status='baru';save();toast('Gagal menyusun rencana: '+er.message)}
+finally{RUNNING=false;busy('');render()}}
+async function execProject(pid){if(RUNNING)return toast('Masih ada proses AI yang berjalan.');
+const p=proj(pid),R=p.run;if(!R||!R.steps)return;RUNNING=true;ABORT=false;R.status='running';R.err='';
+const pt=S.tasks.find(t=>t.id===R.planTask);if(pt&&pt.status==='setuju'){pt.status='selesai';pt.progress=100;log('CEO menyetujui rencana '+p.code)}
+save();render();
+try{
+for(const st of R.steps){if(ABORT)throw new Error('__abort');if(st.st==='done')continue;
+const t=S.tasks.find(x=>x.code===st.code);if(!t){st.st='skip';continue}
+st.st='run';render();
+try{await runTask(t.id,R.plan.arahan[st.code]);st.st='done'}catch(er){st.st='err';throw er}
+save();render()}
+if(R.review){for(const st of R.steps){if(ABORT)throw new Error('__abort');if(st.rv||st.st!=='done')continue;
+const t=S.tasks.find(x=>x.code===st.code),owner=t&&emp(t.emp);if(!owner)continue;
+let rv=S.emps.find(e=>e.name.toLowerCase()===(R.plan.peninjau[st.code]||'').toLowerCase()&&e.id!==t.emp)||emp(R.coord);
+if(!rv||rv.id===t.emp)rv=S.emps.find(e=>e.id!==t.emp);if(!rv)continue;
+st.rvn=rv.name;st.rv='run';t.status='kolab';t.collab=rv.id;save();render();
+try{busy(`${rv.name} meninjau ${t.code}…`);
+const j=await work(rv,'review',`Tinjau hasil ${owner.name} (${owner.pos}) untuk tugas "${t.title}" (${t.code}).\n\nHASIL:\n${cut(t.result,6000)}`,peerCtx(t),t.pid,false);
+t.review=j.text;t.status='setuju';t.collab='';st.rv='done';thr(p,rv.name,'kritik',`Review ${t.code}: ${j.text}`);log(`${rv.name} meninjau ${t.code}`)}
+catch(er){t.status='setuju';t.collab='';st.rv='';throw er}finally{busy('')}
+save();render()}}
+if(ABORT)throw new Error('__abort');
+const co=emp(R.coord)||S.emps[0];let mt=S.tasks.find(x=>x.id===R.mergeTask);
+if(!mt){mt=mkTask({pid,title:`Laporan akhir — ${p.title}`,emp:co.id,pri:p.pri,exp:'Laporan akhir proyek untuk CEO'});R.mergeTask=mt.id}
+mt.status='kerja';R.merging=true;save();render();
+try{busy(`${co.name} menyusun laporan akhir…`);
+const mats=R.steps.map(s=>S.tasks.find(x=>x.code===s.code)).filter(x=>x&&x.result).map(x=>`### ${emp(x.emp)?emp(x.emp).name:''} — ${x.title}\nHASIL:\n${cut(x.result,2300)}${x.review?`\nKRITIK:\n${cut(x.review,600)}`:''}`).join('\n\n');
+const j=await work(co,'merge',`Susun laporan akhir proyek ${p.code} untuk CEO dari bahan berikut.`,mats,pid,false);
+mt.result=j.text;mt.ai=true;mt.status='setuju';mt.progress=90;
+mkReport('Proyek (AI)',`Laporan akhir ${p.code} (draf AI)`,`DRAF AI — dikompilasi dari hasil karyawan AI, belum diverifikasi.\n\n${j.text}`);
+p.status='Dalam Review';R.status='done';log(`${co.name} menyusun laporan akhir ${p.code}`);thr(p,co.name,'hasil gabungan','Laporan akhir proyek selesai dan masuk menu Laporan.')}
+catch(er){mt.status='baru';throw er}finally{busy('');R.merging=false}
+}catch(er){R.status='stopped';R.err=er.message==='__abort'?'Dihentikan oleh Anda.':er.message;(R.steps||[]).forEach(x=>{if(x.st==='run')x.st='wait'})}
+finally{RUNNING=false;save();render()}}
+function fixRuns(){let ch=false;if(RUNNING)return false;S.projects.forEach(p=>{const R=p.run;if(!R||!(R.status==='planning'||R.status==='running'))return;ch=true;
+const fix=t=>{if(t&&t.status==='kerja')t.status=t.result?'setuju':'baru'};
+if(R.status==='planning'){fix(S.tasks.find(t=>t.id===R.planTask));p.run=null;return}
+R.status='stopped';R.err='Terhenti karena halaman ditutup atau dimuat ulang.';
+(R.steps||[]).forEach(s=>{const t=S.tasks.find(x=>x.code===s.code);if(s.st==='run'){s.st='wait';fix(t)}if(s.rv==='run'){s.rv='';if(t){t.status='setuju';t.collab=''}}});
+fix(S.tasks.find(t=>t.id===R.mergeTask));R.merging=false});return ch}
+function aiBlock(t,n){if(n||!live()||!t.emp||!emp(t.emp))return'';const e=emp(t.emp);
+return`<hr style="border-color:var(--line)"><h3>Pengerjaan AI</h3>${t.ai?'<p class="sm mut">Hasil saat ini adalah draf AI'+(t.runs?' (dijalankan '+t.runs+'×)':'')+'. Periksa sebelum disetujui.</p>':''}${t.src&&t.src.length?srcHtml(t):''}${t.review?'<p class="sm" style="margin:10px 0 4px"><b>Kritik rekan:</b></p><div class="m" style="max-width:100%">'+md(t.review)+'</div>':''}<p class="sm mut">${X(e.name)} mengerjakan tugas ini dengan bahan dari rekan satu proyek${webOK(e)?' dan boleh mencari di web':''}.${t.result&&(t.notes.length||t.review)?' Catatan revisi dan kritik rekan ikut dipertimbangkan.':''}</p><button type="button" class="btn pri" data-a="runtk" data-id="${t.id}" ${RUNNING?'disabled':''}>${t.result?'Jalankan ulang / revisi oleh AI':'Jalankan oleh AI'}</button>`}
+function runCard(p){const R=p.run,tk=c=>S.tasks.find(x=>x.code===c),hd='<h2>Eksekusi proyek oleh AI</h2>';
+if(!live())return`<div class="card">${hd}<p class="sm mut">Login CEO dan koneksi AI diperlukan.</p></div>`;
+const info='<p class="sm mut">Alur: koordinator menyusun rencana → Anda setujui → karyawan mengerjakan berurutan dan menerima hasil rekan → review silang (opsional) → koordinator menyusun laporan akhir → Anda menyetujui tiap hasil. Berjalan selama halaman ini terbuka. Setiap langkah memakai token dan kredit Anda. Semua hasil adalah draf AI yang perlu Anda periksa.</p>';
+const stepsHtml=()=>R.steps.map((s,i)=>{const t=tk(s.code),e=t&&emp(t.emp),ic={wait:'○',run:'◐',done:'●',err:'✖',skip:'–'}[s.st]||'○',rv=R.review?' · review '+(s.rv==='done'?'✔ '+X(s.rvn||''):s.rv==='run'?'berjalan…':'menunggu'):'';return`<div class="sm" style="padding:6px 0;border-top:1px solid var(--line)">${ic} ${i+1}. <b>${X(s.code)}</b> — ${e?X(e.name):''}: ${t?X(t.title):''}<span class="mut">${rv}</span>${R.plan.arahan[s.code]?`<div class="mut">Arahan: ${X(R.plan.arahan[s.code])}</div>`:''}</div>`}).join('');
+if(!R)return`<div class="card">${hd}${info}<button class="btn pri" data-a="planp" data-id="${p.id}" ${RUNNING?'disabled':''}>Susun rencana eksekusi</button></div>`;
+if(R.status==='planning')return`<div class="card">${hd}<p class="sm">Koordinator sedang menyusun rencana…</p></div>`;
+if(R.status==='ready'){const n=R.steps.length*(R.review?2:1)+1;return`<div class="card">${hd}<h3>Rencana (draf AI)</h3><div class="m" style="max-width:100%;margin-bottom:10px">${md(R.plan.ringkasan)}</div>${stepsHtml()}<label style="margin-top:10px"><input type="checkbox" data-c="rvw" data-id="${p.id}" ${R.review?'checked':''}>Sertakan review silang (karyawan lain mengkritik tiap hasil)</label><p class="sm mut">Perkiraan: ${n} panggilan AI, termasuk laporan akhir. Anda bisa menghentikan kapan saja.</p><div class="row"><button class="btn pri" data-a="runp" data-id="${p.id}">Setujui rencana &amp; jalankan</button><button class="btn" data-a="planp" data-id="${p.id}">Susun ulang</button><button class="btn bad" data-a="cancp" data-id="${p.id}">Batal</button></div></div>`}
+if(R.status==='running')return`<div class="card" style="border-color:var(--ac)">${hd}<p class="sm">AI sedang bekerja${R.merging?' (menyusun laporan akhir)':''}. Jangan tutup halaman ini.</p>${stepsHtml()}<button class="btn bad" data-a="stopp">Hentikan setelah langkah ini</button></div>`;
+if(R.status==='stopped')return`<div class="card">${hd}<p class="sm" style="color:var(--warn)">Berhenti: ${X(R.err||'')}</p>${stepsHtml()}<div class="row"><button class="btn pri" data-a="runp" data-id="${p.id}">Lanjutkan</button><button class="btn bad" data-a="cancp" data-id="${p.id}">Batalkan eksekusi</button></div></div>`;
+return`<div class="card">${hd}<p class="sm">✔ Selesai. Laporan akhir ada di menu <a href="#reports" style="text-decoration:underline">Laporan</a>, dan hasil tiap tugas menunggu persetujuan Anda di daftar tugas di bawah.</p>${stepsHtml()}<button class="btn" data-a="planp" data-id="${p.id}">Jalankan ulang dengan rencana baru</button></div>`}
+
 /* ---------- ROUTER ---------- */
 function render(){const [r='home',a]=location.hash.slice(1).split('/');const route=NAV.some(n=>n[0]===r)?r:'home';
 const V={home:vHome,office:vOffice,employees:vEmps,projects:vProjs,meeting:vMeet,chat:vChat,stats:vStats,reports:vReps,settings:vSet}[route];
-$('#view').innerHTML=V(a);
+try{$('#view').innerHTML=V(a)}catch(err){console.error(err);$('#view').innerHTML='<div class="card"><h2>Halaman gagal ditampilkan</h2><p class="sm mut">'+X(err.message)+'</p><a class="btn pri" href="#home">Kembali ke Beranda</a></div>'}
 document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav===route));
 const c=S.company;$('#brand').innerHTML=brand();
 if(route==='office')mountOffice();
@@ -227,7 +335,7 @@ function applyTheme(){const c=S.company;document.documentElement.style.setProper
 function buildNav(){const l=NAV.map(n=>`<a href="#${n[0]}" data-nav="${n[0]}">${ic(n[0])}<span>${n[1]}</span></a>`).join('');$('#nav').innerHTML=l;$('#bn').innerHTML=l}
 
 /* ---------- TASK UI ---------- */
-function taskRow(t){const e=emp(t.emp),p=proj(t.pid);return`<button class="item" data-a="tk" data-id="${t.id}">${av(e,34)}<div class="sp" style="min-width:0"><b>${X(t.title)}</b><div class="sm mut">${t.code} · ${e?X(e.name):'Belum ditugaskan'}${p?' · '+p.code:''} · ${t.pri}${t.deadline?' · '+t.deadline:''}</div><div class="bar" style="margin-top:5px"><i style="width:${t.progress}%"></i></div></div><div style="text-align:right">${badge(TS[t.status][0],TS[t.status][1])}${overdue(t)?'<div class="sm" style="color:var(--bad)">Lewat deadline</div>':''}</div></button>`}
+function taskRow(t){const e=emp(t.emp),p=proj(t.pid);return`<button class="item" data-a="tk" data-id="${t.id}">${av(e,34)}<div class="sp" style="min-width:0"><b>${X(t.title)}</b><div class="sm mut">${t.code}${t.ai?' · draf AI':''} · ${e?X(e.name):'Belum ditugaskan'}${p?' · '+p.code:''} · ${t.pri}${t.deadline?' · '+t.deadline:''}</div><div class="bar" style="margin-top:5px"><i style="width:${t.progress}%"></i></div></div><div style="text-align:right">${badge(TS[t.status][0],TS[t.status][1])}${overdue(t)?'<div class="sm" style="color:var(--bad)">Lewat deadline</div>':''}</div></button>`}
 function taskForm(t,pid){const n=!t;t=t||{title:'',desc:'',goal:'',exp:'',emp:'',pri:'Sedang',deadline:'',status:'baru',progress:0,collab:'',result:'',pid:pid||'',notes:[]};
 return`<form data-f="task" data-id="${n?'':t.id}"><label>Judul tugas<input name="title" required value="${X(t.title)}"></label>
 <label>Deskripsi<textarea name="desc">${X(t.desc)}</textarea></label><label>Tujuan<input name="goal" value="${X(t.goal)}"></label><label>Hasil yang diharapkan<input name="exp" value="${X(t.exp)}"></label>
@@ -240,6 +348,7 @@ return`<form data-f="task" data-id="${n?'':t.id}"><label>Judul tugas<input name=
 <label>Hasil / tautan deliverable (diisi manual)<textarea name="result">${X(t.result)}</textarea></label>
 ${t.notes.length?`<p class="sm mut"><b>Catatan revisi:</b><br>${t.notes.map(X).join('<br>')}</p>`:''}
 <div class="row"><button class="btn pri">Simpan</button>${n?'':`<button type="button" class="btn bad" data-a="deltk" data-id="${t.id}">Hapus</button>`}</div></form>
+${aiBlock(t,n)}
 ${!n&&t.status==='setuju'?`<hr style="border-color:var(--line)"><h3>Keputusan CEO</h3><form data-f="rev" data-id="${t.id}"><label>Catatan revisi (jika diminta)<input name="note"></label><div class="row"><button type="button" class="btn pri" data-a="approve" data-id="${t.id}">Setujui hasil</button><button class="btn">Minta revisi</button></div></form>`:''}`}
 
 /* ---------- PAGES ---------- */
@@ -299,23 +408,23 @@ ${L.length?L.map(p=>`<a class="card" href="#projects/${p.id}" style="display:blo
 function projDetail(p){const T=S.tasks.filter(t=>t.pid===p.id);
 return`<a href="#projects" class="sm mut">← Semua proyek</a><div class="card" style="margin-top:8px"><div class="row"><h1 class="sp" style="margin:0">${p.code}</h1><select data-c="pst" data-id="${p.id}" style="width:auto">${opts(STATS,p.status)}</select></div><h3 style="margin-top:6px">${X(p.title)}</h3><p class="sm mut">${p.cat} · Prioritas ${p.pri}${p.deadline?' · Deadline '+p.deadline:''} · Penanggung jawab: ${emp(p.leader)?X(emp(p.leader).name):'-'}</p><p><b>Tujuan:</b> ${X(p.obj)}</p><p><b>Hasil yang diharapkan:</b> ${X(p.exp)}</p><div class="bar"><i style="width:${progOf(p)}%"></i></div><p class="sm mut">Progres ${progOf(p)}% · Tim: ${p.team.map(i=>emp(i)?X(emp(i).name):'').filter(Boolean).join(', ')}</p>
 <div class="row"><button class="btn pri" data-a="gen" data-id="${p.id}">Buat tugas per anggota tim</button><button class="btn" data-a="tkn" data-pid="${p.id}">Tambah tugas</button><button class="btn" data-a="meetp" data-id="${p.id}">Panggil tim meeting</button><button class="btn bad" data-a="delp" data-id="${p.id}">Hapus</button></div></div>
-<div class="card"><h2>Tugas (${T.length})</h2>${T.length?T.map(taskRow).join(''):'<div class="empty">Belum ada tugas. Buat tugas per anggota tim atau tambahkan manual.</div>'}</div>
+${runCard(p)}<div class="card"><h2>Tugas (${T.length})</h2>${T.length?T.map(taskRow).join(''):'<div class="empty">Belum ada tugas. Buat tugas per anggota tim atau tambahkan manual.</div>'}</div>
 <div class="card"><h2>Riwayat kolaborasi</h2><p class="sm mut">Catatan alur kerja tim. Entri diketik manual; koordinasi otomatis antar-AI belum aktif.</p>${p.thread.length?p.thread.map(m=>`<div class="m" style="max-width:100%;margin-bottom:8px"><small>${X(m.who)} · ${m.kind} · ${fmt(m.t)}</small>${X(m.text)}</div>`).join(''):'<div class="empty">Belum ada catatan.</div>'}
 <form data-f="thread" data-id="${p.id}" class="row" style="align-items:flex-end"><label style="flex:1;min-width:140px;margin:0">Dari<select name="who">${opts([['CEO',S.company.ceo+' (CEO)'],...S.emps.map(e=>[e.name,e.name+' — '+e.pos])],'CEO')}</select></label><label style="margin:0">Jenis<select name="kind">${opts(['instruksi','analisis','serah-terima','kritik','rekomendasi','hasil gabungan'],'instruksi')}</select></label><label style="flex:2;min-width:180px;margin:0">Catatan<input name="text" required></label><button class="btn pri">Tambah</button></form></div>`}
 
-function vMeet(){const live=S.meetings.find(m=>m.status==='live'),done=S.meetings.filter(m=>m.status==='done');
-const lv=live?`<div class="card" style="border-color:var(--ac)"><div class="row"><h2 class="sp" style="margin:0">${X(live.title)}</h2>${badge('Berlangsung','#b48cff')}</div><p class="sm mut">${live.code} · ${live.type} · mulai ${fmt(live.start)}</p><p><b>Agenda:</b> ${X(live.agenda)||'-'}</p><div class="row">${live.ids.map(i=>av(emp(i),34)).join('')}</div>
-<h3 style="margin-top:14px">Pendapat peserta</h3>${live.ops.length?live.ops.map(o=>`<div class="m" style="max-width:100%;margin-bottom:8px"><small>${X(emp(o.id)?emp(o.id).name:'')} ${o.sim?'· simulasi dari template peran':''}</small>${X(o.text)}</div>`).join(''):'<div class="empty">Belum ada pendapat.</div>'}
+function vMeet(){const lm=S.meetings.find(m=>m.status==='live'),done=S.meetings.filter(m=>m.status==='done');
+const lv=lm?`<div class="card" style="border-color:var(--ac)"><div class="row"><h2 class="sp" style="margin:0">${X(lm.title)}</h2>${badge('Berlangsung','#b48cff')}</div><p class="sm mut">${lm.code} · ${lm.type} · mulai ${fmt(lm.start)}</p><p><b>Agenda:</b> ${X(lm.agenda)||'-'}</p><div class="row">${lm.ids.map(i=>av(emp(i),34)).join('')}</div>
+<h3 style="margin-top:14px">Pendapat peserta</h3>${lm.ops.length?lm.ops.map(o=>`<div class="m" style="max-width:100%;margin-bottom:8px"><small>${X(emp(o.id)?emp(o.id).name:'')} ${o.sim?'· simulasi dari template peran':''}</small>${md(o.text)}</div>`).join(''):'<div class="empty">Belum ada pendapat.</div>'}
 <div class="row" style="margin:10px 0"><button class="btn" data-a="ops">Minta pendapat${live()?' (AI)':' (simulasi)'}</button><button class="btn bad" data-a="cmeet">Batalkan</button></div>
 <form data-f="endm"><label>Ringkasan diskusi<textarea name="sum" required></textarea></label><label>Keputusan<textarea name="dec"></textarea></label><label>Action item (satu per baris)<textarea name="act"></textarea></label><button class="btn pri">Akhiri &amp; simpan ringkasan</button></form></div>`
-:`<div class="card"><h2>Mulai meeting</h2><form data-f="meet"><label>Judul<input name="title" required></label><div class="g2" style="gap:0 12px"><label>Jenis<select name="type">${opts(MT,MT[0])}</select></label></div><label>Topik / agenda<textarea name="agenda"></textarea></label><p class="sm mut" style="margin:0">Peserta</p>${picker('meet')}<button class="btn pri">Mulai &amp; panggil peserta</button></form></div>`;
+:`<div class="card"><h2>Mulai meeting</h2><form data-f="meet"><label>Judul<input name="title" required value="${X(UI.mt||'')}"></label><div class="g2" style="gap:0 12px"><label>Jenis<select name="type">${opts(MT,MT[0])}</select></label></div><label>Topik / agenda<textarea name="agenda">${X(UI.ma||'')}</textarea></label><p class="sm mut" style="margin:0">Peserta</p>${picker('meet')}<button class="btn pri">Mulai &amp; panggil peserta</button></form></div>`;
 return`<h1>Meeting</h1><p class="sub">Peserta berpindah ke Executive Meeting Room selama meeting berlangsung.</p>${lv}<div class="card"><h2>Riwayat meeting</h2>${done.length?done.map(m=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${X(m.title)}</b><div class="sm mut">${m.code} · ${m.type} · ${fmt(m.start)} · ${m.ids.map(i=>emp(i)?X(emp(i).name):'').join(', ')}</div><p class="sm" style="margin:6px 0">${X(m.sum)}</p>${m.dec?`<p class="sm"><b>Keputusan:</b> ${X(m.dec)}</p>`:''}${m.act.length?`<p class="sm"><b>Action item:</b> ${m.act.map(X).join('; ')}</p>`:''}</div>`).join(''):'<div class="empty">Belum ada meeting tersimpan.</div>'}</div>`}
 
 function chatKey(c){return c}
 function vChat(){const ch=UI.chan,e=emp(ch),msgs=S.chats[ch]||[];
 return`<h1>Chat Team</h1>${chatBanner()}
 <div class="chips"><button class="chip t ${ch==='team'?'on':''}" data-a="chan" data-id="team">Seluruh tim</button>${S.emps.map(x=>`<button class="chip ${ch===x.id?'on':''}" data-a="chan" data-id="${x.id}">${av(x,20)}${X(x.name)}</button>`).join('')}</div>
-<div class="card"><div class="msgs">${msgs.length?msgs.map(m=>`<div class="m ${m.from==='ceo'?'me':''}"><small>${m.from==='ceo'?X(S.company.ceo):X(emp(m.from)?emp(m.from).name:'')}${m.ai?' · AI':''}${m.n?' · '+m.n+' pencarian web':''}</small>${X(m.text)}${srcHtml(m)}</div>`).join(''):`<div class="empty">${e?`Mulai percakapan dengan ${X(e.name)} (${X(e.pos)}).`:'Kirim pesan ke seluruh tim.'}</div>`}</div>
+<div class="card"><div class="msgs">${msgs.length?msgs.map(m=>`<div class="m ${m.from==='ceo'?'me':''}"><small>${m.from==='ceo'?X(S.company.ceo):X(emp(m.from)?emp(m.from).name:'')}${m.ai?' · AI':''}${m.n?' · '+m.n+' pencarian web':''}</small>${md(m.text)}${srcHtml(m)}</div>`).join(''):`<div class="empty">${e?`Mulai percakapan dengan ${X(e.name)} (${X(e.pos)}).`:'Kirim pesan ke seluruh tim.'}</div>`}</div>
 <form data-f="chat" class="row"><input name="text" required placeholder="${e?'Tulis pesan ke '+X(e.name):'Tulis pesan untuk tim'}" style="flex:1;margin:0" autocomplete="off"><button class="btn pri">Kirim</button></form></div>`}
 function replyFor(e,t){const q=t.toLowerCase(),my=S.tasks.filter(x=>x.emp===e.id&&x.status!=='selesai');let b;
 if(/progres|laporan|status|sampai mana|kabar/.test(q))b=my.length?`Saya memegang ${my.length} tugas aktif: `+my.map(x=>`"${x.title}" (${TS[x.status][0]}, ${x.progress}%)`).join('; ')+'.':'Saat ini tidak ada tugas aktif atas nama saya. Silakan beri instruksi.';
@@ -353,7 +462,7 @@ return`<h1>Pengaturan</h1><p class="sub">Semua identitas dan struktur dapat diub
 <div class="card"><div class="row"><h2 class="sp" style="margin:0">Karyawan</h2><button class="btn pri sm" data-a="empn">Tambah karyawan</button></div>${S.emps.map(e=>`<div class="item" style="cursor:default">${av(e,34)}<div class="sp"><b>${X(e.name)}</b><div class="sm mut">${X(e.pos)} · ${X(room(e.room).name)}</div></div><button class="btn sm" data-a="empe" data-id="${e.id}">Edit</button><button class="btn sm bad" data-a="empd" data-id="${e.id}">Hapus</button></div>`).join('')}</div>
 <div class="card"><h2>Ruangan</h2>${S.rooms.map(r=>`<div class="row" style="margin-bottom:8px"><input data-c="rn" data-id="${r.id}" value="${X(r.name)}" style="flex:1;min-width:150px;margin:0" aria-label="Nama ruangan"><input data-c="rf" data-id="${r.id}" value="${X(r.fn)}" style="flex:1;min-width:150px;margin:0" aria-label="Fungsi ruangan"></div>`).join('')}<p class="sm mut">Nama dan fungsi ruangan dapat diubah. Penempatan karyawan diatur di form edit karyawan. Tata letak 13 ruangan bersifat tetap pada versi ini.</p></div>
 ${live()?`<div class="card"><h2>Pencarian web (Tavily)</h2>${CFG?`<p class="sm">${CFG.tavily.set?'✔ Kunci terpasang: <b>'+X(CFG.tavily.hint)+'</b> (sumber: '+X(CFG.tavily.source)+')':'✖ Belum ada kunci Tavily.'}</p>`:'<p class="sm mut">Status belum dimuat. <button class="btn sm" data-a="cfgre">Muat ulang</button></p>'}<form data-f="tvly"><label>Kunci API Tavily baru<input type="password" name="key" autocomplete="off" placeholder="tvly-..." required></label><div class="row"><button class="btn pri">Simpan kunci</button>${CFG&&CFG.tavily.set?'<button type="button" class="btn" data-a="tvtest">Tes koneksi</button><button type="button" class="btn bad" data-a="tvdel">Hapus kunci</button>':''}</div></form><p class="sm mut">Kunci dikirim ke server Anda dan disimpan terenkripsi di database. Kunci tidak ditampilkan lagi, tidak masuk ekspor data, dan tidak disimpan di browser. Mengganti kunci langsung berlaku. Tes koneksi memakai 1 kredit Tavily. Hanya karyawan yang diberi izin (form edit karyawan) yang memakai pencarian. Batas harian: ${CFG?CFG.search_cap:'-'} pencarian.</p></div>`:''}<div class="card"><h2>Data</h2>${live()?'<p class="sm"><span class="syncl">'+syncLabel()+'</span></p><div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="pushnow">Simpan ke database sekarang</button><button class="btn sm" data-a="pullnow">Muat dari database</button></div>':'<p class="sm mut">Login untuk menyimpan data ke database.</p>'}<div class="row"><button class="btn" data-a="exp">Ekspor JSON</button><label class="btn" style="margin:0;cursor:pointer">Impor JSON<input type="file" accept="application/json" data-c="imp" style="display:none"></label><button class="btn bad" data-a="reset">Reset ke blueprint</button></div></div>
-<div class="card"><h2>Status sistem</h2><div class="sm"><p>${persist?'✔':'✖'} Penyimpanan lokal browser (hanya perangkat ini)</p><p>${API?'✔':'✖'} Backend ${API?'aktif (model '+X(API.model)+')':'tidak terdeteksi'}</p><p>${live()?'✔':'✖'} Login CEO ${live()?'berhasil':'belum login'}${API&&!live()?' <button class="btn sm" data-a="lg">Login</button>':''}</p><p>${live()?'✔':'✖'} Chat dan pendapat meeting memakai Claude${live()?'':' (saat ini simulasi template)'}</p><p>${CFG&&CFG.tavily&&CFG.tavily.set?'✔ Pencarian web (Tavily) aktif':'✖ Pencarian web (Tavily) belum diatur'}</p><p>${live()&&SYNC==='ok'?'✔':'✖'} Database permanen <span class="syncl">${live()?syncLabel():'(login diperlukan)'}</span></p><p>✖ Pengerjaan tugas otomatis dan koordinasi antarkaryawan oleh AI — belum ada</p>${live()?'<div id="usg" class="sm mut" style="margin:8px 0">Memuat pemakaian token…</div><button class="btn sm" data-a="out">Keluar</button>':''}<p class="mut">Langkah berikutnya sesuai blueprint bagian 14: database permanen, memori per karyawan, dan antrean tugas agar karyawan dapat mengerjakan tugas, bukan hanya mengobrol.</p></div></div>`}
+<div class="card"><h2>Status sistem</h2><div class="sm"><p>${persist?'✔':'✖'} Penyimpanan lokal browser (hanya perangkat ini)</p><p>${API?'✔':'✖'} Backend ${API?'aktif (model '+X(API.model)+')':'tidak terdeteksi'}</p><p>${live()?'✔':'✖'} Login CEO ${live()?'berhasil':'belum login'}${API&&!live()?' <button class="btn sm" data-a="lg">Login</button>':''}</p><p>${live()?'✔':'✖'} Chat dan pendapat meeting memakai Claude${live()?'':' (saat ini simulasi template)'}</p><p>${CFG&&CFG.tavily&&CFG.tavily.set?'✔ Pencarian web (Tavily) aktif':'✖ Pencarian web (Tavily) belum diatur'}</p><p>${live()&&SYNC==='ok'?'✔':'✖'} Database permanen <span class="syncl">${live()?syncLabel():'(login diperlukan)'}</span></p><p>${live()?'✔':'✖'} Pengerjaan tugas dan koordinasi antarkaryawan oleh AI${live()?' (berjalan saat Anda menekan tombol dan halaman terbuka; belum berjalan di latar belakang)':' (login diperlukan)'}</p>${live()?'<div id="usg" class="sm mut" style="margin:8px 0">Memuat pemakaian token…</div><button class="btn sm" data-a="out">Keluar</button>':''}<p class="mut">Langkah berikutnya sesuai blueprint bagian 14: database permanen, memori per karyawan, dan antrean tugas agar karyawan dapat mengerjakan tugas, bukan hanya mengobrol.</p></div></div>`}
 function empForm(e){const n=!e;e=e||{name:'',full:'',focus:'',pos:'',dept:'',room:'res',color:'#4aa3ff',desc:'',pers:[],skills:[],resp:[],style:''};
 return`<form data-f="emp" data-id="${n?'':e.id}"><label>Nama panggilan<input name="name" required value="${X(e.name)}"></label><label>Nama lengkap<input name="full" value="${X(e.full||'')}"></label><label>Jabatan<input name="pos" required value="${X(e.pos)}"></label><label>Departemen<input name="dept" value="${X(e.dept)}"></label>
 <div class="g2" style="gap:0 12px"><label>Ruang kerja<select name="room">${opts(S.rooms.map(r=>[r.id,r.name]),e.room)}</select></label><label>Warna avatar<input type="color" name="color" value="${e.color}" style="height:40px;padding:3px"></label></div>
@@ -362,7 +471,7 @@ return`<form data-f="emp" data-id="${n?'':e.id}"><label>Nama panggilan<input nam
 /* ---------- ACTIONS ---------- */
 const csv=s=>s.split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
 function mkTask(o){const t=Object.assign({id:uid('t'),code:'T-'+String(++S.seq.t).padStart(3,'0'),pid:'',title:'',desc:'',goal:'',exp:'',emp:'',pri:'Sedang',deadline:'',status:'baru',progress:0,collab:'',result:'',notes:[]},o);S.tasks.push(t);return t}
-const A={lg(){loginSheet()},cfgre(){loadCfg()},async tvtest(){try{toast('Menguji koneksi…');await api('/api/settings/tavily/test',{});toast('Koneksi Tavily berhasil')}catch(e){toast(e.message)}},tvdel(){ask('Hapus kunci Tavily? Pencarian web nonaktif sampai kunci baru disimpan.',async()=>{try{CFG=await api('/api/settings/tavily',{key:''},'PUT');toast('Kunci dihapus');render()}catch(e){toast(e.message)}})},async cuse(){closeSheet();dirty=false;SV=0;await syncLoad()},async cover(){closeSheet();SV=window._cv||SV;await push()},async pushnow(){clearTimeout(syncT);await push();toast(syncLabel())},async pullnow(){dirty=false;SV=0;await syncLoad();toast(syncLabel())},out(){TOK='';SYNC='off';SV=0;CFG=null;try{sessionStorage.removeItem('adh_tok')}catch(e){}render();toast('Anda sudah keluar')},
+const A={lg(){loginSheet()},planp(d){planProject(d.id)},runp(d){execProject(d.id)},stopp(){ABORT=true;toast('Akan berhenti setelah langkah ini selesai')},cancp(d){const p=proj(d.id);ask('Batalkan eksekusi dan hapus rencana?',()=>{p.run=null;save();render()})},async runtk(d){closeSheet();if(RUNNING)return toast('Masih ada proses AI yang berjalan.');RUNNING=true;render();try{await runTask(d.id);toast('Draf selesai. Menunggu persetujuan Anda.')}catch(er){toast('Gagal: '+er.message)}finally{RUNNING=false;render()}},cfgre(){loadCfg()},async tvtest(){try{toast('Menguji koneksi…');await api('/api/settings/tavily/test',{});toast('Koneksi Tavily berhasil')}catch(e){toast(e.message)}},tvdel(){ask('Hapus kunci Tavily? Pencarian web nonaktif sampai kunci baru disimpan.',async()=>{try{CFG=await api('/api/settings/tavily',{key:''},'PUT');toast('Kunci dihapus');render()}catch(e){toast(e.message)}})},async cuse(){closeSheet();dirty=false;SV=0;await syncLoad()},async cover(){closeSheet();SV=window._cv||SV;await push()},async pushnow(){clearTimeout(syncT);await push();toast(syncLabel())},async pullnow(){dirty=false;SV=0;await syncLoad();toast(syncLabel())},out(){TOK='';SYNC='off';SV=0;CFG=null;try{sessionStorage.removeItem('adh_tok')}catch(e){}render();toast('Anda sudah keluar')},
 close:closeSheet,yes(){closeSheet();window._ask&&window._ask()},
 pk(d){const s=P[d.g];s.has(d.id)?s.delete(d.id):s.add(d.id);pick(d.g)},pkall(d){S.emps.forEach(e=>P[d.g].add(e.id));pick(d.g)},pknone(d){P[d.g].clear();pick(d.g)},
 emp(d){location.hash='employees/'+d.id},
@@ -375,7 +484,7 @@ pf(d){UI.pf=d.id;render()},newp(){sheet('Proyek baru',`<form data-f="proj"><labe
 <div class="g2" style="gap:0 12px"><label>Kategori<select name="cat">${opts(CATS)}</select></label><label>Prioritas<select name="pri">${opts(PRI,'Sedang')}</select></label><label>Deadline<input type="date" name="deadline"></label><label>Penanggung jawab<select name="leader">${opts(S.emps.map(e=>[e.id,e.name+' — '+e.pos]),'e1')}</select></label></div><p class="sm mut" style="margin:0">Tim proyek</p>${picker('proj')}<label><input type="checkbox" name="auto" checked>Buat satu tugas per anggota tim</label><button class="btn pri">Buat proyek</button></form>`)},
 gen(d){const p=proj(d.id);let n=0;p.team.forEach(i=>{const e=emp(i);if(!e||S.tasks.some(t=>t.pid===p.id&&t.emp===i))return;mkTask({pid:p.id,title:`${e.outs[0]} — ${p.title}`,desc:`Bagian ${e.pos}. Output wajib: ${e.outs.join(', ')}.`,goal:p.obj,exp:e.outs[0],emp:i,pri:p.pri,deadline:p.deadline});n++});if(p.status==='Draf')p.status='Dalam Proses';log(`${n} tugas dibuat untuk ${p.code}`);save();render();toast(n?n+' tugas dibuat':'Semua anggota sudah punya tugas')},
 delp(d){ask('Hapus proyek beserta seluruh tugasnya?',()=>{S.projects=S.projects.filter(p=>p.id!==d.id);S.tasks=S.tasks.filter(t=>t.pid!==d.id);log('Proyek dihapus');save();location.hash='projects';render()})},
-meetp(d){const p=proj(d.id);P.meet=new Set(p.team);location.hash='meeting'},
+meetp(d){const p=proj(d.id);P.meet=new Set(p.team);UI.mt='Meeting proyek '+p.code;UI.ma=p.title;location.hash='meeting'},
 async ops(){const m=S.meetings.find(m=>m.status==='live');const todo=m.ids.filter(i=>!m.ops.some(o=>o.id===i)&&emp(i));
 if(!live()){todo.forEach(i=>m.ops.push({id:i,sim:1,text:emp(i).op.replace('{t}',m.agenda||m.title)}));save();render();return}
 toast('Meminta pendapat peserta…');
@@ -409,7 +518,7 @@ save();closeSheet();render()},
 rev(f,e){const t=S.tasks.find(t=>t.id===e.dataset.id);t.status='revisi';t.progress=Math.min(t.progress,80);if(f.get('note'))t.notes.push(f.get('note'));log(`CEO meminta revisi ${t.code}`);save();closeSheet();render()},
 proj(f){if(!P.proj.size)return toast('Pilih minimal satu anggota tim');const team=[...P.proj];let l=f.get('leader');if(!team.includes(l))team.push(l);const p={id:uid('p'),code:'AE-'+String(++S.seq.p).padStart(3,'0'),title:f.get('title'),cat:f.get('cat'),obj:f.get('obj'),exp:f.get('exp'),pri:f.get('pri'),deadline:f.get('deadline'),leader:l,team,status:'Draf',created:new Date().toISOString(),thread:[]};S.projects.push(p);log('Proyek baru '+p.code);P.proj.clear();save();closeSheet();location.hash='projects/'+p.id;render();if(f.get('auto'))A.gen({id:p.id})},
 thread(f,e){const p=proj(e.dataset.id);p.thread.push({who:f.get('who'),kind:f.get('kind'),text:f.get('text'),t:new Date().toISOString()});save();render()},
-meet(f){if(!P.meet.size)return toast('Pilih minimal satu peserta');S.meetings.push({id:uid('m'),code:'M-'+String(++S.seq.m).padStart(3,'0'),title:f.get('title'),type:f.get('type'),agenda:f.get('agenda'),ids:[...P.meet],start:new Date().toISOString(),status:'live',ops:[],sum:'',dec:'',act:[]});log('Meeting dimulai: '+f.get('title'));P.meet.clear();save();render()},
+meet(f){if(!P.meet.size)return toast('Pilih minimal satu peserta');S.meetings.push({id:uid('m'),code:'M-'+String(++S.seq.m).padStart(3,'0'),title:f.get('title'),type:f.get('type'),agenda:f.get('agenda'),ids:[...P.meet],start:new Date().toISOString(),status:'live',ops:[],sum:'',dec:'',act:[]});log('Meeting dimulai: '+f.get('title'));UI.mt=UI.ma='';P.meet.clear();save();render()},
 endm(f){const m=S.meetings.find(m=>m.status==='live');Object.assign(m,{status:'done',end:new Date().toISOString(),sum:f.get('sum'),dec:f.get('dec'),act:csv(f.get('act').replace(/,/g,';').replace(/;/g,'\n'))});log('Meeting selesai: '+m.title);save();render();toast('Ringkasan meeting disimpan')},
 async chat(f){const t=f.get('text'),c=UI.chan;const hist=(S.chats[c]||[]).filter(m=>!m.err).slice(-12).map(m=>({role:m.from==='ceo'?'user':'assistant',content:m.text.slice(0,3900)}));
 (S.chats[c]=S.chats[c]||[]).push({from:'ceo',text:t});save();render();
@@ -428,13 +537,14 @@ document.addEventListener('click',ev=>{const a=ev.target.closest('[data-a]');if(
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;if(F[f.dataset.f])F[f.dataset.f](new FormData(f),f)});
 document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.c==='range')$('#pv').textContent=t.value});
 document.addEventListener('change',ev=>{const t=ev.target,c=t.dataset.c;if(!c)return;
+if(c==='rvw'){const p=proj(t.dataset.id);if(p&&p.run)p.run.review=t.checked;save();render()}
 if(c==='pst'){const p=proj(t.dataset.id);p.status=t.value;log(`${p.code} → ${t.value}`);save();render()}
 if(c==='rn'){room(t.dataset.id).name=t.value||room(t.dataset.id).name;save();toast('Nama ruangan disimpan')}
 if(c==='rf'){room(t.dataset.id).fn=t.value;save();toast('Fungsi ruangan disimpan')}
 if(c==='logo'&&t.files[0]){const fl=t.files[0];if(fl.size>307200)return toast('Logo terlalu besar (maks. 300 KB)');const r=new FileReader();r.onload=()=>{S.company.logo=r.result;save();render()};r.readAsDataURL(fl)}
 if(c==='imp'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.emps||!d.company)throw 0;S=d;save();applyTheme();buildNav();render();toast('Data diimpor')}catch(e){toast('File tidak valid')}};r.readAsText(t.files[0])}});
 window.addEventListener('hashchange',()=>{closeSheet();render()});
-load();applyTheme();buildNav();render();detect();
+load();fixRuns();applyTheme();buildNav();render();detect();
 </script>
 </body>
 </html>
