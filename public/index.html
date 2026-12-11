@@ -171,6 +171,27 @@ function sheet(t,h){$('#sht').textContent=t;$('#shb').innerHTML=h;$('#shw').hidd
 const closeSheet=()=>{$('#shw').hidden=true};
 function ask(msg,cb){window._ask=cb;sheet('Konfirmasi',`<p>${X(msg)}</p><div class="row"><button class="btn bad" data-a="yes">Ya, lanjutkan</button><button class="btn" data-a="close">Batal</button></div>`)}
 
+/* ---------- KONEKSI BACKEND ---------- */
+let API=null,TOK='';try{TOK=sessionStorage.getItem('adh_tok')||''}catch(e){}
+const live=()=>!!(API&&TOK);
+async function api(path,body){const h={'content-type':'application/json'};if(TOK)h.authorization='Bearer '+TOK;
+const r=await fetch(path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});
+let j={};try{j=await r.json()}catch(e){}
+if(r.status===401&&path!=='/api/login'){TOK='';try{sessionStorage.removeItem('adh_tok')}catch(e){}loginSheet();render()}
+if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:('Error '+r.status));return j}
+async function detect(){try{const r=await fetch('/api/health');const j=await r.json();if(j&&j.ok){API=j;if(!TOK)loginSheet()}}catch(e){API=null}render()}
+function loginSheet(){sheet('Login CEO','<p class="sm mut">Masukkan kata sandi CEO untuk mengaktifkan chat AI. Tanpa login, aplikasi tetap berjalan dalam mode simulasi.</p><form data-f="login"><label>Kata sandi<input type="password" name="pw" required autocomplete="current-password"></label><button class="btn pri">Masuk</button></form>')}
+const pfl=e=>({name:e.name,pos:e.pos,dept:e.dept||'',pers:e.pers.slice(0,12),skills:e.skills.slice(0,15),resp:e.resp.slice(0,12),style:e.style||''});
+const taskSum=e=>S.tasks.filter(t=>t.emp===e.id&&t.status!=='selesai').slice(0,10).map(t=>`${t.code} ${t.title} — ${TS[t.status][0]}, ${t.progress}%`);
+const call=(e,text,hist)=>api('/api/chat',{emp:pfl(e),company:S.company.name,ceo:S.company.ceo,tasks:taskSum(e),history:hist||[],text:text.slice(0,3900)});
+function banner(){const ok='border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)';
+if(live())return`<div class="banner" style="${ok}">Terhubung ke Claude (${X(API.model)}). Chat dan pendapat meeting memakai AI sungguhan. Tugas, progres, dan hasil tetap Anda catat manual. Data tersimpan di browser ini saja. <a href="#settings" style="text-decoration:underline">Detail sistem</a></div>`;
+if(API)return`<div class="banner">Backend aktif, tetapi Anda belum login, jadi chat masih simulasi. <button class="btn sm" data-a="lg">Login CEO</button></div>`;
+return`<div class="banner">Mode demo: backend tidak terdeteksi, chat masih simulasi. Data tersimpan ${persist?'di browser ini saja':'sementara (penyimpanan browser tidak tersedia)'}. <a href="#settings" style="text-decoration:underline">Detail sistem</a></div>`}
+function chatBanner(){if(live())return`<div class="banner" style="border-color:var(--ok);color:var(--ok)">Chat terhubung ke Claude (${X(API.model)}). Balasan dihasilkan AI sesuai peran. Data profil dan ringkasan tugas karyawan dikirim ke server dan ke Claude API.</div>`;
+return`<div class="banner">Chat masih simulasi. Balasan dibuat dari template jabatan, keahlian, kepribadian, dan tugas yang tercatat. Ini bukan AI sungguhan.${API?' Backend aktif: login CEO untuk mengaktifkan AI.':''}</div>`}
+async function usage(){try{const j=await api('/api/usage');const rows=Object.entries(j.today),tot=rows.reduce((a,r)=>a+r[1].in+r[1].out,0);const el=$('#usg');if(el)el.innerHTML=`Pemakaian token hari ini: <b>${tot.toLocaleString('id-ID')}</b> dari batas ${j.cap.toLocaleString('id-ID')}.${rows.map(r=>`<br>${X(r[0])}: ${(r[1].in+r[1].out).toLocaleString('id-ID')}`).join('')}<br><i>Di Vercel angka ini bersifat sementara; andalkan dasbor Claude Console untuk biaya sebenarnya.</i>`}catch(e){const el=$('#usg');if(el)el.textContent='Pemakaian tidak dapat dimuat.'}}
+
 /* ---------- ROUTER ---------- */
 function render(){const [r='home',a]=location.hash.slice(1).split('/');const route=NAV.some(n=>n[0]===r)?r:'home';
 const V={home:vHome,office:vOffice,employees:vEmps,projects:vProjs,meeting:vMeet,chat:vChat,stats:vStats,reports:vReps,settings:vSet}[route];
@@ -178,6 +199,7 @@ $('#view').innerHTML=V(a);
 document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav===route));
 const c=S.company;$('#brand').innerHTML=brand();
 if(route==='office')mountOffice();
+if(route==='settings'&&live())usage();
 if(route==='chat'){const m=$('.msgs');if(m)m.scrollTop=m.scrollHeight}}
 const brand=()=>{const c=S.company;return`<div class="brand"><div class="logo">${c.logo?`<img src="${c.logo}" alt="">`:X(c.name.slice(0,2).toUpperCase())}</div><div><b>${X(c.name)}</b><small>CEO: ${X(c.ceo)}</small></div></div>`};
 function applyTheme(){const c=S.company;document.documentElement.style.setProperty('--ac',c.accent);if(c.theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',c.theme)}
@@ -203,7 +225,7 @@ ${!n&&t.status==='setuju'?`<hr style="border-color:var(--line)"><h3>Keputusan CE
 function vHome(){const c=S.company,T=S.tasks,act=T.filter(t=>t.status!=='selesai').length,done=T.filter(t=>t.status==='selesai').length,late=T.filter(overdue).length,pend=T.filter(t=>t.status==='setuju');
 const k=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
 return`<div class="row" style="margin-bottom:14px"><div class="logo" style="width:48px;height:48px">${c.logo?`<img src="${c.logo}" alt="">`:X(c.name.slice(0,2).toUpperCase())}</div><div class="sp"><h1>${X(c.name)}</h1><div class="mut sm">CEO: ${X(c.ceo)} · ${S.emps.length} karyawan AI</div></div></div>
-<div class="banner">Mode demo: belum ada AI, backend, atau sinkronisasi antarperangkat. Data tersimpan ${persist?'di browser ini saja':'sementara (penyimpanan browser tidak tersedia)'}. Status karyawan mengikuti data tugas yang Anda catat. <a href="#settings" style="text-decoration:underline">Detail sistem</a></div>
+${banner()}
 <div class="grid" style="margin-bottom:14px">${k(S.emps.length,'Karyawan')}${k(S.projects.filter(p=>p.status!=='Dibatalkan').length,'Proyek')}${k(act,'Tugas aktif')}${k(done,'Tugas selesai')}${k(late,'Tugas tertunda')}${k(pend.length,'Menunggu persetujuan')}</div>
 <div class="card"><h2>Kirim instruksi</h2><p class="sub sm" style="margin-bottom:8px">Pilih satu, beberapa, atau seluruh karyawan. Instruksi dicatat sebagai tugas (satu orang) atau proyek dengan tugas per orang (dua orang atau lebih).</p>
 <form data-f="cmd">${picker('cmd')}<label>Instruksi<textarea name="text" required placeholder="Contoh: Victoria, riset lima niche produk digital paling menjanjikan."></textarea></label>
@@ -263,16 +285,16 @@ return`<a href="#projects" class="sm mut">← Semua proyek</a><div class="card" 
 function vMeet(){const live=S.meetings.find(m=>m.status==='live'),done=S.meetings.filter(m=>m.status==='done');
 const lv=live?`<div class="card" style="border-color:var(--ac)"><div class="row"><h2 class="sp" style="margin:0">${X(live.title)}</h2>${badge('Berlangsung','#b48cff')}</div><p class="sm mut">${live.code} · ${live.type} · mulai ${fmt(live.start)}</p><p><b>Agenda:</b> ${X(live.agenda)||'-'}</p><div class="row">${live.ids.map(i=>av(emp(i),34)).join('')}</div>
 <h3 style="margin-top:14px">Pendapat peserta</h3>${live.ops.length?live.ops.map(o=>`<div class="m" style="max-width:100%;margin-bottom:8px"><small>${X(emp(o.id)?emp(o.id).name:'')} ${o.sim?'· simulasi dari template peran':''}</small>${X(o.text)}</div>`).join(''):'<div class="empty">Belum ada pendapat.</div>'}
-<div class="row" style="margin:10px 0"><button class="btn" data-a="ops">Minta pendapat (simulasi)</button><button class="btn bad" data-a="cmeet">Batalkan</button></div>
+<div class="row" style="margin:10px 0"><button class="btn" data-a="ops">Minta pendapat${live()?' (AI)':' (simulasi)'}</button><button class="btn bad" data-a="cmeet">Batalkan</button></div>
 <form data-f="endm"><label>Ringkasan diskusi<textarea name="sum" required></textarea></label><label>Keputusan<textarea name="dec"></textarea></label><label>Action item (satu per baris)<textarea name="act"></textarea></label><button class="btn pri">Akhiri &amp; simpan ringkasan</button></form></div>`
 :`<div class="card"><h2>Mulai meeting</h2><form data-f="meet"><label>Judul<input name="title" required></label><div class="g2" style="gap:0 12px"><label>Jenis<select name="type">${opts(MT,MT[0])}</select></label></div><label>Topik / agenda<textarea name="agenda"></textarea></label><p class="sm mut" style="margin:0">Peserta</p>${picker('meet')}<button class="btn pri">Mulai &amp; panggil peserta</button></form></div>`;
 return`<h1>Meeting</h1><p class="sub">Peserta berpindah ke Executive Meeting Room selama meeting berlangsung.</p>${lv}<div class="card"><h2>Riwayat meeting</h2>${done.length?done.map(m=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${X(m.title)}</b><div class="sm mut">${m.code} · ${m.type} · ${fmt(m.start)} · ${m.ids.map(i=>emp(i)?X(emp(i).name):'').join(', ')}</div><p class="sm" style="margin:6px 0">${X(m.sum)}</p>${m.dec?`<p class="sm"><b>Keputusan:</b> ${X(m.dec)}</p>`:''}${m.act.length?`<p class="sm"><b>Action item:</b> ${m.act.map(X).join('; ')}</p>`:''}</div>`).join(''):'<div class="empty">Belum ada meeting tersimpan.</div>'}</div>`}
 
 function chatKey(c){return c}
 function vChat(){const ch=UI.chan,e=emp(ch),msgs=S.chats[ch]||[];
-return`<h1>Chat Team</h1><div class="banner">Chat masih simulasi. Balasan dibuat dari template jabatan, keahlian, kepribadian, dan tugas yang tercatat. Ini bukan AI sungguhan.</div>
+return`<h1>Chat Team</h1>${chatBanner()}
 <div class="chips"><button class="chip t ${ch==='team'?'on':''}" data-a="chan" data-id="team">Seluruh tim</button>${S.emps.map(x=>`<button class="chip ${ch===x.id?'on':''}" data-a="chan" data-id="${x.id}">${av(x,20)}${X(x.name)}</button>`).join('')}</div>
-<div class="card"><div class="msgs">${msgs.length?msgs.map(m=>`<div class="m ${m.from==='ceo'?'me':''}"><small>${m.from==='ceo'?X(S.company.ceo):X(emp(m.from)?emp(m.from).name:'')}</small>${X(m.text)}</div>`).join(''):`<div class="empty">${e?`Mulai percakapan dengan ${X(e.name)} (${X(e.pos)}).`:'Kirim pesan ke seluruh tim.'}</div>`}</div>
+<div class="card"><div class="msgs">${msgs.length?msgs.map(m=>`<div class="m ${m.from==='ceo'?'me':''}"><small>${m.from==='ceo'?X(S.company.ceo):X(emp(m.from)?emp(m.from).name:'')}${m.ai?' · AI':''}</small>${X(m.text)}</div>`).join(''):`<div class="empty">${e?`Mulai percakapan dengan ${X(e.name)} (${X(e.pos)}).`:'Kirim pesan ke seluruh tim.'}</div>`}</div>
 <form data-f="chat" class="row"><input name="text" required placeholder="${e?'Tulis pesan ke '+X(e.name):'Tulis pesan untuk tim'}" style="flex:1;margin:0" autocomplete="off"><button class="btn pri">Kirim</button></form></div>`}
 function replyFor(e,t){const q=t.toLowerCase(),my=S.tasks.filter(x=>x.emp===e.id&&x.status!=='selesai');let b;
 if(/progres|laporan|status|sampai mana|kabar/.test(q))b=my.length?`Saya memegang ${my.length} tugas aktif: `+my.map(x=>`"${x.title}" (${TS[x.status][0]}, ${x.progress}%)`).join('; ')+'.':'Saat ini tidak ada tugas aktif atas nama saya. Silakan beri instruksi.';
@@ -310,7 +332,7 @@ return`<h1>Pengaturan</h1><p class="sub">Semua identitas dan struktur dapat diub
 <div class="card"><div class="row"><h2 class="sp" style="margin:0">Karyawan</h2><button class="btn pri sm" data-a="empn">Tambah karyawan</button></div>${S.emps.map(e=>`<div class="item" style="cursor:default">${av(e,34)}<div class="sp"><b>${X(e.name)}</b><div class="sm mut">${X(e.pos)} · ${X(room(e.room).name)}</div></div><button class="btn sm" data-a="empe" data-id="${e.id}">Edit</button><button class="btn sm bad" data-a="empd" data-id="${e.id}">Hapus</button></div>`).join('')}</div>
 <div class="card"><h2>Ruangan</h2>${S.rooms.map(r=>`<div class="row" style="margin-bottom:8px"><input data-c="rn" data-id="${r.id}" value="${X(r.name)}" style="flex:1;min-width:150px;margin:0" aria-label="Nama ruangan"><input data-c="rf" data-id="${r.id}" value="${X(r.fn)}" style="flex:1;min-width:150px;margin:0" aria-label="Fungsi ruangan"></div>`).join('')}<p class="sm mut">Nama dan fungsi ruangan dapat diubah. Penempatan karyawan diatur di form edit karyawan. Tata letak 13 ruangan bersifat tetap pada versi ini.</p></div>
 <div class="card"><h2>Data</h2><div class="row"><button class="btn" data-a="exp">Ekspor JSON</button><label class="btn" style="margin:0;cursor:pointer">Impor JSON<input type="file" accept="application/json" data-c="imp" style="display:none"></label><button class="btn bad" data-a="reset">Reset ke blueprint</button></div></div>
-<div class="card"><h2>Status sistem</h2><div class="sm"><p>${persist?'✔':'✖'} Penyimpanan lokal browser (hanya perangkat ini)</p><p>✖ Integrasi model AI — belum terhubung; chat dan pendapat meeting memakai template simulasi</p><p>✖ Backend, database, dan autentikasi — belum ada</p><p>✖ Sinkronisasi antarperangkat dan koordinasi otomatis antarkaryawan — belum ada</p><p class="mut">Agar karyawan benar-benar berpikir dan bekerja, aplikasi perlu backend yang memanggil API model AI, menyimpan memori per karyawan, dan menjalankan antrean tugas, sesuai arsitektur di blueprint bagian 14.</p></div></div>`}
+<div class="card"><h2>Status sistem</h2><div class="sm"><p>${persist?'✔':'✖'} Penyimpanan lokal browser (hanya perangkat ini)</p><p>${API?'✔':'✖'} Backend ${API?'aktif (model '+X(API.model)+')':'tidak terdeteksi'}</p><p>${live()?'✔':'✖'} Login CEO ${live()?'berhasil':'belum login'}${API&&!live()?' <button class="btn sm" data-a="lg">Login</button>':''}</p><p>${live()?'✔':'✖'} Chat dan pendapat meeting memakai Claude${live()?'':' (saat ini simulasi template)'}</p><p>✖ Database permanen dan sinkronisasi antarperangkat — belum ada</p><p>✖ Pengerjaan tugas otomatis dan koordinasi antarkaryawan oleh AI — belum ada</p>${live()?'<div id="usg" class="sm mut" style="margin:8px 0">Memuat pemakaian token…</div><button class="btn sm" data-a="out">Keluar</button>':''}<p class="mut">Langkah berikutnya sesuai blueprint bagian 14: database permanen, memori per karyawan, dan antrean tugas agar karyawan dapat mengerjakan tugas, bukan hanya mengobrol.</p></div></div>`}
 function empForm(e){const n=!e;e=e||{name:'',pos:'',dept:'',room:'res',color:'#4aa3ff',desc:'',pers:[],skills:[],resp:[],style:''};
 return`<form data-f="emp" data-id="${n?'':e.id}"><label>Nama<input name="name" required value="${X(e.name)}"></label><label>Jabatan<input name="pos" required value="${X(e.pos)}"></label><label>Departemen<input name="dept" value="${X(e.dept)}"></label>
 <div class="g2" style="gap:0 12px"><label>Ruang kerja<select name="room">${opts(S.rooms.map(r=>[r.id,r.name]),e.room)}</select></label><label>Warna avatar<input type="color" name="color" value="${e.color}" style="height:40px;padding:3px"></label></div>
@@ -319,7 +341,7 @@ return`<form data-f="emp" data-id="${n?'':e.id}"><label>Nama<input name="name" r
 /* ---------- ACTIONS ---------- */
 const csv=s=>s.split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
 function mkTask(o){const t=Object.assign({id:uid('t'),code:'T-'+String(++S.seq.t).padStart(3,'0'),pid:'',title:'',desc:'',goal:'',exp:'',emp:'',pri:'Sedang',deadline:'',status:'baru',progress:0,collab:'',result:'',notes:[]},o);S.tasks.push(t);return t}
-const A={
+const A={lg(){loginSheet()},out(){TOK='';try{sessionStorage.removeItem('adh_tok')}catch(e){}render();toast('Anda sudah keluar')},
 close:closeSheet,yes(){closeSheet();window._ask&&window._ask()},
 pk(d){const s=P[d.g];s.has(d.id)?s.delete(d.id):s.add(d.id);pick(d.g)},pkall(d){S.emps.forEach(e=>P[d.g].add(e.id));pick(d.g)},pknone(d){P[d.g].clear();pick(d.g)},
 emp(d){location.hash='employees/'+d.id},
@@ -333,7 +355,12 @@ pf(d){UI.pf=d.id;render()},newp(){sheet('Proyek baru',`<form data-f="proj"><labe
 gen(d){const p=proj(d.id);let n=0;p.team.forEach(i=>{const e=emp(i);if(!e||S.tasks.some(t=>t.pid===p.id&&t.emp===i))return;mkTask({pid:p.id,title:`${e.outs[0]} — ${p.title}`,desc:`Bagian ${e.pos}. Output wajib: ${e.outs.join(', ')}.`,goal:p.obj,exp:e.outs[0],emp:i,pri:p.pri,deadline:p.deadline});n++});if(p.status==='Draf')p.status='Dalam Proses';log(`${n} tugas dibuat untuk ${p.code}`);save();render();toast(n?n+' tugas dibuat':'Semua anggota sudah punya tugas')},
 delp(d){ask('Hapus proyek beserta seluruh tugasnya?',()=>{S.projects=S.projects.filter(p=>p.id!==d.id);S.tasks=S.tasks.filter(t=>t.pid!==d.id);log('Proyek dihapus');save();location.hash='projects';render()})},
 meetp(d){const p=proj(d.id);P.meet=new Set(p.team);location.hash='meeting'},
-ops(){const m=S.meetings.find(m=>m.status==='live');m.ids.forEach(i=>{if(!m.ops.some(o=>o.id===i)){const e=emp(i);m.ops.push({id:i,sim:1,text:e.op.replace('{t}',m.agenda||m.title)})}});save();render()},
+async ops(){const m=S.meetings.find(m=>m.status==='live');const todo=m.ids.filter(i=>!m.ops.some(o=>o.id===i)&&emp(i));
+if(!live()){todo.forEach(i=>m.ops.push({id:i,sim:1,text:emp(i).op.replace('{t}',m.agenda||m.title)}));save();render();return}
+toast('Meminta pendapat peserta…');
+const prev=m.ops.length?' Pendapat peserta lain sejauh ini: '+m.ops.map(o=>(emp(o.id)?emp(o.id).name:'')+': '+o.text).join(' | ').slice(0,1500):'';
+const q=`Meeting "${m.title}" (${m.type}). Agenda: ${(m.agenda||m.title).slice(0,800)}. Berikan pendapat singkatmu (maksimal 4 kalimat) dari sudut pandang jabatanmu.`+prev;
+await Promise.all(todo.map(async i=>{try{const j=await call(emp(i),q);m.ops.push({id:i,sim:0,text:j.text})}catch(er){toast(er.message)}}));save();render()},
 cmeet(){S.meetings=S.meetings.filter(m=>m.status!=='live');log('Meeting dibatalkan');save();render()},
 chan(d){UI.chan=d.id;render()},chatw(d){UI.chan=d.id},
 brk(d){const e=emp(d.id);e.brk=!e.brk;log(`${e.name} ${e.brk?'istirahat':'kembali bekerja'}`);save();render()},
@@ -350,7 +377,7 @@ empd(d){const e=emp(d.id);ask(`Hapus ${e.name}? Tugasnya akan menjadi belum ditu
 exp(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='adhitama-backup.json';a.click();toast('Ekspor dimulai (jika browser mengizinkan unduhan)')},
 reset(){ask('Semua data akan diganti dengan blueprint awal. Lanjutkan?',()=>{S=defaults();save();applyTheme();buildNav();location.hash='home';render()})}};
 
-const F={
+const F={async login(f){try{const j=await api('/api/login',{password:f.get('pw')});TOK=j.token;try{sessionStorage.setItem('adh_tok',TOK)}catch(e){}closeSheet();render();toast('Login berhasil')}catch(er){toast(er.message)}},
 cmd(f,e){if(!P.cmd.size)return toast('Pilih minimal satu karyawan');const text=f.get('text'),ids=[...P.cmd],base={pri:f.get('pri'),deadline:f.get('deadline')||''};let pid='';
 if(ids.length>1){const code='AE-'+String(++S.seq.p).padStart(3,'0');const p={id:uid('p'),code,title:text.slice(0,70),cat:'Seluruh Perusahaan',obj:text,exp:'Sesuai instruksi CEO',pri:base.pri,deadline:base.deadline,leader:ids.includes('e1')?'e1':ids[0],team:ids,status:'Dalam Proses',created:new Date().toISOString(),thread:[{who:'CEO',kind:'instruksi',text,t:new Date().toISOString()}]};S.projects.push(p);pid=p.id}
 ids.forEach(i=>mkTask(Object.assign({pid,title:text.slice(0,70),desc:text,emp:i},base)));log(`Instruksi CEO untuk ${ids.map(i=>emp(i).name).join(', ')}: ${text.slice(0,60)}`);P.cmd.clear();save();render();toast('Instruksi dikirim')},
@@ -363,8 +390,13 @@ proj(f){if(!P.proj.size)return toast('Pilih minimal satu anggota tim');const tea
 thread(f,e){const p=proj(e.dataset.id);p.thread.push({who:f.get('who'),kind:f.get('kind'),text:f.get('text'),t:new Date().toISOString()});save();render()},
 meet(f){if(!P.meet.size)return toast('Pilih minimal satu peserta');S.meetings.push({id:uid('m'),code:'M-'+String(++S.seq.m).padStart(3,'0'),title:f.get('title'),type:f.get('type'),agenda:f.get('agenda'),ids:[...P.meet],start:new Date().toISOString(),status:'live',ops:[],sum:'',dec:'',act:[]});log('Meeting dimulai: '+f.get('title'));P.meet.clear();save();render()},
 endm(f){const m=S.meetings.find(m=>m.status==='live');Object.assign(m,{status:'done',end:new Date().toISOString(),sum:f.get('sum'),dec:f.get('dec'),act:csv(f.get('act').replace(/,/g,';').replace(/;/g,'\n'))});log('Meeting selesai: '+m.title);save();render();toast('Ringkasan meeting disimpan')},
-chat(f){const t=f.get('text'),c=UI.chan;(S.chats[c]=S.chats[c]||[]).push({from:'ceo',text:t});save();render();
-const who=c==='team'?relevant(t):[emp(c)];setTimeout(()=>{who.forEach(e=>(S.chats[c]=S.chats[c]||[]).push({from:e.id,text:replyFor(e,t)}));save();if(location.hash.startsWith('#chat'))render()},500)},
+async chat(f){const t=f.get('text'),c=UI.chan;const hist=(S.chats[c]||[]).filter(m=>!m.err).slice(-12).map(m=>({role:m.from==='ceo'?'user':'assistant',content:m.text.slice(0,3900)}));
+(S.chats[c]=S.chats[c]||[]).push({from:'ceo',text:t});save();render();
+const who=c==='team'?relevant(t):[emp(c)];
+if(!live()){setTimeout(()=>{who.forEach(e=>(S.chats[c]=S.chats[c]||[]).push({from:e.id,text:replyFor(e,t)}));save();if(location.hash.startsWith('#chat'))render()},500);return}
+toast('Menunggu balasan AI…');
+await Promise.all(who.map(async e=>{try{const j=await call(e,t,c==='team'?[]:hist);(S.chats[c]=S.chats[c]||[]).push({from:e.id,text:j.text,ai:1})}catch(er){(S.chats[c]=S.chats[c]||[]).push({from:e.id,text:'[Gagal memanggil AI: '+er.message+']',err:1})}}));
+save();if(location.hash.startsWith('#chat'))render()},
 fin(f){S.fin.unshift({id:uid('f'),type:f.get('type'),amt:+f.get('amt'),note:f.get('note'),date:today()});log('Transaksi dicatat: '+f.get('note'));save();render()},
 co(f){Object.assign(S.company,{name:f.get('name'),ceo:f.get('ceo'),desc:f.get('desc'),theme:f.get('theme'),cur:f.get('cur'),level:+f.get('level')});save();applyTheme();render();toast('Perusahaan disimpan')},
 emp(f,e){const o={name:f.get('name'),pos:f.get('pos'),dept:f.get('dept'),room:f.get('room'),color:f.get('color'),desc:f.get('desc'),skills:csv(f.get('skills')),pers:csv(f.get('pers')),style:f.get('style'),resp:f.get('resp').split('\n').map(x=>x.trim()).filter(Boolean)};
@@ -381,7 +413,7 @@ if(c==='rf'){room(t.dataset.id).fn=t.value;save();toast('Fungsi ruangan disimpan
 if(c==='logo'&&t.files[0]){const fl=t.files[0];if(fl.size>307200)return toast('Logo terlalu besar (maks. 300 KB)');const r=new FileReader();r.onload=()=>{S.company.logo=r.result;save();render()};r.readAsDataURL(fl)}
 if(c==='imp'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.emps||!d.company)throw 0;S=d;save();applyTheme();buildNav();render();toast('Data diimpor')}catch(e){toast('File tidak valid')}};r.readAsText(t.files[0])}});
 window.addEventListener('hashchange',()=>{closeSheet();render()});
-load();applyTheme();buildNav();render();
+load();applyTheme();buildNav();render();detect();
 </script>
 </body>
 </html>
