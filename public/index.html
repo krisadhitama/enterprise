@@ -81,6 +81,7 @@ textarea{min-height:76px;resize:vertical}input[type=range]{padding:0;accent-colo
 @media(prefers-reduced-motion:reduce){.bob,.bob2,.sh{animation:none}.iso .ag{transition:none}}
 pre.rp{white-space:pre-wrap;font:inherit;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0;max-height:55vh;overflow:auto}
 .m p{margin:0 0 8px}.m p:last-child{margin:0}.m ul,.m ol{margin:4px 0 8px;padding-left:20px}.m li{margin:3px 0}.m code{background:var(--line);padding:1px 5px;border-radius:5px;font-size:12px}
+.m table,.pt{border-collapse:collapse;font-size:12px;margin:6px 0}.m table{display:block;overflow-x:auto}.m td,.m th,.pt td,.pt th{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}.pt td,.pt th{white-space:nowrap}.m th,.pt th{background:color-mix(in srgb,var(--ac) 16%,transparent)}
 .msgs{display:flex;flex-direction:column;gap:8px;min-height:240px;max-height:52vh;overflow:auto;padding:4px 0 10px}
 .m{max-width:85%;padding:9px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
 .m.me{align-self:flex-end;background:color-mix(in srgb,var(--ac) 22%,transparent);border-color:var(--ac)}
@@ -105,8 +106,8 @@ const KEY='adhitama_office_v2';
 const uid=p=>p+Math.random().toString(36).slice(2,8);
 const today=()=>new Date().toISOString().slice(0,10);
 const fmt=d=>new Date(d).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-const IC={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',office:'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',employees:'M16 11a3 3 0 100-6 3 3 0 000 6zM8 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5',projects:'M3 5h18v14H3zM3 10h18M9 10v9',meeting:'M3 8h18v8H3zM7 8V5M17 8V5M7 16v3M17 16v3',chat:'M4 5h16v11H9l-5 4z',stats:'M4 20V10M10 20V4M16 20v-8M22 20H2',reports:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',settings:'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4'};
-const NAV=[['home','Beranda'],['office','Kantor Virtual'],['employees','Karyawan'],['projects','Proyek'],['meeting','Meeting'],['chat','Chat Team'],['stats','Statistik'],['reports','Laporan'],['settings','Pengaturan']];
+const IC={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',office:'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',employees:'M16 11a3 3 0 100-6 3 3 0 000 6zM8 11a3 3 0 100-6 3 3 0 000 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5',projects:'M3 5h18v14H3zM3 10h18M9 10v9',products:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',meeting:'M3 8h18v8H3zM7 8V5M17 8V5M7 16v3M17 16v3',chat:'M4 5h16v11H9l-5 4z',stats:'M4 20V10M10 20V4M16 20v-8M22 20H2',reports:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',settings:'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4'};
+const NAV=[['home','Beranda'],['office','Kantor Virtual'],['employees','Karyawan'],['projects','Proyek'],['products','Produk'],['meeting','Meeting'],['chat','Chat Team'],['stats','Statistik'],['reports','Laporan'],['settings','Pengaturan']];
 const ic=n=>`<svg viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
 
 /* ---------- DATA BAWAAN DARI BLUEPRINT ---------- */
@@ -140,7 +141,7 @@ emps:JSON.parse(JSON.stringify(EMP0)),rooms:JSON.parse(JSON.stringify(ROOMS0)),
 projects:[{id:'p1',code:'AE-001',title:'Temukan Niche Produk Digital Profitabel Pertama',cat:'Riset Pasar',obj:'Mengidentifikasi niche yang layak secara komersial bagi perusahaan.',exp:'Minimal 5 kandidat niche, analisis pain point, perbandingan kompetitor, bukti permintaan, rekomendasi format & harga, model finansial estimasi, penilaian risiko, peringkat rekomendasi akhir.',pri:'Tinggi',deadline:'',leader:'e1',team:EMP0.map(e=>e.id),status:'Draf',created:n,thread:[]}],
 tasks:[],log:[{t:n,x:'Perusahaan dibuat dari Master Blueprint dan profil karyawan v2'}],reports:[],meetings:[],chats:{},fin:[],seq:{t:0,p:1,m:0,r:0}}}
 
-let S,UI={room:null,chan:'team',filter:'all',pf:'all'},persist=true,lastPos={};
+let S,UI={pv:{},room:null,chan:'team',filter:'all',pf:'all'},persist=true,lastPos={};
 const P={cmd:new Set(),proj:new Set(),meet:new Set()};
 function load(){try{const j=localStorage.getItem(KEY);if(j){S=JSON.parse(j);return}}catch(e){persist=false}S=defaults()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){persist=false}schedulePush()}
@@ -208,42 +209,45 @@ catch(e){if(e.status===409){SYNC='conflict';conflictSheet(e.detail&&e.detail.ver
 syncing=false;if(dirty&&SYNC!=='conflict')schedulePush();paintSync()}
 async function syncLoad(){if(!live()||syncing||dirty)return;
 try{const j=await api('/api/state');
-if(j.data&&j.version!==SV){const first=SV===0;if(SV===0){try{localStorage.setItem(KEY+'_backup_lokal',JSON.stringify(S))}catch(e){}}S=j.data;SV=j.version;SYNC='ok';if(first&&fixRuns())save();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}applyTheme();buildNav();render()}
+if(j.data&&j.version!==SV){const first=SV===0;if(SV===0){try{localStorage.setItem(KEY+'_backup_lokal',JSON.stringify(S))}catch(e){}}S=j.data;norm();SV=j.version;SYNC='ok';if(first&&fixRuns())save();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}applyTheme();buildNav();render()}
 else if(!j.data){SV=0;await push()}else SYNC='ok'}
 catch(e){SYNC='err';LASTERR=e.message}paintSync()}
 function conflictSheet(v){window._cv=v;sheet('Konflik data','<p>Data di database lebih baru daripada yang ada di perangkat ini, mungkin diubah dari perangkat lain.</p><div class="row"><button class="btn pri" data-a="cuse">Pakai data database</button><button class="btn bad" data-a="cover">Timpa dengan data perangkat ini</button></div>')}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live())syncLoad()});
 
-function md(t){const lines=X(t).split('\n');let out='',list=null;
+function md(t){const lines=X(t).split('\n');let out='',list=null,tb=[];
 const inl=x=>x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)([^*]+?)\*(?!\*)/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');
 const close=()=>{if(list){out+='</'+list+'>';list=null}};
+const flush=()=>{if(!tb.length)return;const rows=tb.map(r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim())).filter(r=>!r.every(c=>/^:?-{2,}:?$/.test(c)));
+if(rows.length)out+='<table>'+rows.map((r,i)=>'<tr>'+r.map(c=>(i?'<td>':'<th>')+inl(c)+(i?'</td>':'</th>')).join('')+'</tr>').join('')+'</table>';tb=[]};
 for(const ln of lines){let m;
+if(/^\s*\|/.test(ln)){close();tb.push(ln);continue}else flush();
 if(!ln.trim()||/^\s*[-*_]{3,}\s*$/.test(ln)){close();continue}
 if(m=ln.match(/^\s*[-*•]\s+(.*)/)){if(list!=='ul'){close();out+='<ul>';list='ul'}out+='<li>'+inl(m[1])+'</li>';continue}
 if(m=ln.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=='ol'){close();out+='<ol>';list='ol'}out+='<li>'+inl(m[1])+'</li>';continue}
 close();
 if(m=ln.match(/^#{1,4}\s+(.*)/)){out+='<p><b>'+inl(m[1])+'</b></p>';continue}
 out+='<p>'+inl(ln)+'</p>'}
-close();return out}
+close();flush();return out}
 /* ---------- PENGERJAAN OTOMATIS & KOORDINASI ---------- */
 let RUNNING=false,ABORT=false;
 const cut=(x,n)=>String(x||'').slice(0,n);
 function busy(m){const el=$('#toast');clearTimeout(toast.h);if(m){el.textContent=m;el.hidden=false}else el.hidden=true}
 const webOK=e=>!!(CFG&&CFG.tavily&&CFG.tavily.set&&canWeb(e));
 const projInfo=p=>p?`${p.code} — ${p.title}\nTujuan: ${p.obj||'-'}\nHasil diharapkan: ${p.exp||'-'}\nPrioritas: ${p.pri}${p.deadline?'\nDeadline: '+p.deadline:''}`:'Tanpa proyek';
-const work=(e,mode,task,context,pid,web)=>api('/api/work',{emp:pfl(e),company:S.company.name,ceo:S.company.ceo,mode,project:cut(projInfo(proj(pid)),1400),task:cut(task,8800),context:cut(context,17500),tasks:taskSum(e),web:!!web,max_searches:3});
+const work=(e,mode,task,context,pid,web,fmt)=>api('/api/work',{emp:pfl(e),company:S.company.name,ceo:S.company.ceo,mode,fmt:fmt||'doc',project:cut(projInfo(proj(pid)),1400),task:cut(task,13800),context:cut(context,38000),tasks:taskSum(e),web:!!web,max_searches:3});
 function taskBrief(t){const e=emp(t.emp);let s=`Kode: ${t.code}\nJudul: ${t.title}\nDeskripsi: ${t.desc||'-'}\nTujuan: ${t.goal||'-'}\nHasil yang diharapkan: ${t.exp||'-'}\nPrioritas: ${t.pri}${t.deadline?'\nDeadline: '+t.deadline:''}\nOutput wajib perananmu: ${e?e.outs.join(', '):'-'}`;
 if(t.result)s+=`\n\nDRAF SEBELUMNYA (revisi dari ini):\n${cut(t.result,3500)}`;
 if(t.notes.length)s+=`\n\nCATATAN REVISI CEO:\n${t.notes.join('\n')}`;
 if(t.review)s+=`\n\nKRITIK REKAN:\n${cut(t.review,1200)}`;return s}
-const peerCtx=t=>t.pid?S.tasks.filter(x=>x.pid===t.pid&&x.id!==t.id&&x.result&&emp(x.emp)).map(x=>`### ${emp(x.emp).name} (${emp(x.emp).pos}) — ${x.title}\n${cut(x.result,1500)}`).join('\n\n'):'';
+const peerCtx=t=>t.pid?S.tasks.filter(x=>x.pid===t.pid&&x.id!==t.id&&x.result&&emp(x.emp)).map(x=>`### ${emp(x.emp).name} (${emp(x.emp).pos}) — ${x.title}\n${cut(x.result,2500)}`).join('\n\n'):'';
 const coordOf=p=>emp(p.leader)||S.emps[0];
 const thr=(p,who,kind,text)=>{if(p)p.thread.push({who,kind,text:cut(String(text).replace(/\s+/g,' '),240),t:new Date().toISOString()})};
 async function runTask(id,arahan){const t=S.tasks.find(x=>x.id===id),e=t&&emp(t.emp);if(!e)throw new Error('Tugas belum ditugaskan ke karyawan.');
 const prev=t.status,p=proj(t.pid);t.status='kerja';t.progress=Math.max(t.progress,20);save();
 try{busy(`${e.name} sedang mengerjakan ${t.code}…`);
 const j=await work(e,'task',taskBrief(t)+(arahan?`\n\nARAHAN KOORDINATOR:\n${arahan}`:''),peerCtx(t),t.pid,webOK(e));
-t.result=j.text;t.src=j.sources||[];t.ai=true;t.runs=(t.runs||0)+1;t.status='setuju';t.progress=90;t.collab='';
+t.result=j.text;t.trunc=!!j.truncated;t.src=j.sources||[];t.ai=true;t.runs=(t.runs||0)+1;t.status='setuju';t.progress=90;t.collab='';
 log(`${e.name} menyelesaikan draf ${t.code} (AI)${j.searches?`, ${j.searches} pencarian web`:''}`);thr(p,e.name,'hasil',`Draf ${t.code} selesai: ${j.text}`);save();return j}
 catch(er){t.status=prev==='kerja'?'baru':prev;save();throw er}finally{busy('')}}
 async function planProject(pid){if(RUNNING)return toast('Masih ada proses AI yang berjalan.');
@@ -294,7 +298,7 @@ const co=emp(R.coord)||S.emps[0];let mt=S.tasks.find(x=>x.id===R.mergeTask);
 if(!mt){mt=mkTask({pid,title:`Laporan akhir — ${p.title}`,emp:co.id,pri:p.pri,exp:'Laporan akhir proyek untuk CEO'});R.mergeTask=mt.id}
 mt.status='kerja';R.merging=true;save();render();
 try{busy(`${co.name} menyusun laporan akhir…`);
-const mats=R.steps.map(s=>S.tasks.find(x=>x.code===s.code)).filter(x=>x&&x.result).map(x=>`### ${emp(x.emp)?emp(x.emp).name:''} — ${x.title}\nHASIL:\n${cut(x.result,2300)}${x.review?`\nKRITIK:\n${cut(x.review,600)}`:''}`).join('\n\n');
+const mats=R.steps.map(s=>S.tasks.find(x=>x.code===s.code)).filter(x=>x&&x.result).map(x=>`### ${emp(x.emp)?emp(x.emp).name:''} — ${x.title}\nHASIL:\n${cut(x.result,3500)}${x.review?`\nKRITIK:\n${cut(x.review,800)}`:''}`).join('\n\n');
 const j=await work(co,'merge',`Susun laporan akhir proyek ${p.code} untuk CEO dari bahan berikut.`,mats,pid,false);
 mt.result=j.text;mt.ai=true;mt.status='setuju';mt.progress=90;
 mkReport('Proyek (AI)',`Laporan akhir ${p.code} (draf AI)`,`DRAF AI — dikompilasi dari hasil karyawan AI, belum diverifikasi.\n\n${j.text}`);
@@ -321,9 +325,63 @@ if(R.status==='running')return`<div class="card" style="border-color:var(--ac)">
 if(R.status==='stopped')return`<div class="card">${hd}<p class="sm" style="color:var(--warn)">Berhenti: ${X(R.err||'')}</p>${stepsHtml()}<div class="row"><button class="btn pri" data-a="runp" data-id="${p.id}">Lanjutkan</button><button class="btn bad" data-a="cancp" data-id="${p.id}">Batalkan eksekusi</button></div></div>`;
 return`<div class="card">${hd}<p class="sm">✔ Selesai. Laporan akhir ada di menu <a href="#reports" style="text-decoration:underline">Laporan</a>, dan hasil tiap tugas menunggu persetujuan Anda di daftar tugas di bawah.</p>${stepsHtml()}<button class="btn" data-a="planp" data-id="${p.id}">Jalankan ulang dengan rencana baru</button></div>`}
 
+/* ---------- PRODUKSI & REPOSITORI PRODUK ---------- */
+const PT={doc:'Dokumen / ebook / panduan',sheet:'Spreadsheet (template)',svg:'Gambar SVG (mockup, thumbnail)'};
+const PS=['Draf','QC','Disetujui','Dipublikasikan','Diarsipkan'];
+const PSC={Draf:'#7c8aa5',QC:'#ffb347',Disetujui:'#3ddc97',Dipublikasikan:'#4aa3ff',Diarsipkan:'#586a8f'};
+const lastV=p=>p.versions[p.versions.length-1];
+const curV=p=>p.versions.find(v=>v.n===UI.pv[p.id])||lastV(p);
+const findP=id=>S.products.find(x=>x.id===id);
+function norm(){S.products=S.products||[];S.seq=S.seq||{};S.seq.pr=S.seq.pr||0}
+function addVersion(p,content,note,by){const n=(lastV(p)?lastV(p).n:0)+1;p.versions.push({n,content:cut(content,60000),note:note||'',by:by||'',t:new Date().toISOString(),qc:''});if(p.versions.length>20)p.versions.shift();UI.pv[p.id]=n;p.updated=new Date().toISOString()}
+function mkProduct(o){const p={id:uid('pr'),code:'PR-'+String(++S.seq.pr).padStart(3,'0'),name:o.name,type:o.type,status:'Draf',pid:o.pid||'',emp:o.emp||'',brief:o.brief||'',created:new Date().toISOString(),updated:new Date().toISOString(),versions:[]};addVersion(p,o.content,o.note,o.by);S.products.unshift(p);log(`Produk ${p.code} dibuat: ${p.name}`);return p}
+async function produce(o){const e=emp(o.emp);if(!e)throw new Error('Pilih karyawan.');
+let task=`Produk: ${o.name}\nJenis: ${PT[o.type]}\nBrief: ${o.brief||'-'}`;
+const ctx=o.useCtx&&o.pid?S.tasks.filter(x=>x.pid===o.pid&&x.result&&emp(x.emp)).map(x=>`### ${emp(x.emp).name} — ${x.title}\n${cut(x.result,1800)}`).join('\n\n'):'';
+if(o.prod){task+=`\n\nVERSI SAAT INI (revisi dari ini):\n${cut(lastV(o.prod).content,8000)}\n\nCATATAN REVISI:\n${o.notes||'-'}`}
+busy(`${e.name} sedang memproduksi…`);
+try{return await work(e,'produce',task,ctx,o.pid,false,o.type)}finally{busy('')}}
+function sheetHtml(c){try{const sp=JSON.parse(c);return(sp.sheets||[]).map(sh=>{const rows=sh.rows||[];return`<h3>${X(sh.name||'Sheet')}</h3><div style="overflow-x:auto"><table class="pt"><tr>${(sh.columns||[]).map(x=>`<th>${X(x)}</th>`).join('')}</tr>${rows.slice(0,25).map(r=>`<tr>${r.map(v=>`<td>${X(v)}</td>`).join('')}</tr>`).join('')}</table></div>${rows.length>25?`<p class="sm mut">…${rows.length-25} baris lagi tersedia di file</p>`:''}`}).join('')}catch(e){return'<pre class="rp">'+X(c)+'</pre>'}}
+function prodForm(eid,prod){const rev=!!prod;return`<form data-f="prod" data-prod="${prod?prod.id:''}">
+${rev?'':`<label>Nama produk<input name="name" required></label><label>Jenis<select name="type">${opts(Object.entries(PT),'doc')}</select></label>`}
+<label>Karyawan yang memproduksi<select name="emp">${opts(S.emps.map(e=>[e.id,e.name+' — '+e.pos]),eid||(prod&&prod.emp)||'e5')}</select></label>
+<label>${rev?'Catatan revisi':'Brief produk'}<textarea name="brief" required placeholder="${rev?'Apa yang perlu diperbaiki atau ditambah?':'Untuk siapa, masalah apa yang dipecahkan, isi dan gaya yang diinginkan'}"></textarea></label>
+${rev?'':`<label>Proyek terkait (opsional)<select name="pid"><option value="">— tanpa proyek</option>${opts(S.projects.map(p=>[p.id,p.code+' '+p.title]),'')}</select></label><label><input type="checkbox" name="ctx" checked>Pakai hasil tugas proyek sebagai bahan</label>`}
+<p class="sm mut">Satu klik = satu panggilan AI yang memakai token Anda. Hasil berupa draf yang perlu Anda periksa.</p><button class="btn pri">${rev?'Buat versi baru':'Produksi'}</button></form>`}
+function vProducts(id){const p=id&&findP(id);if(p)return prodDetail(p);
+return`<div class="row"><h1 class="sp">Produk</h1><button class="btn pri" data-a="prodn" ${live()?'':'disabled'}>Produksi baru</button></div><p class="sub">Repositori produk perusahaan. Karyawan memproduksi draf, Anda memeriksa, merevisi, menyetujui, lalu mengunduh.</p>${live()?'':'<div class="banner">Login CEO diperlukan untuk produksi AI dan unduhan .docx, .pdf, dan .xlsx.</div>'}
+${S.products.length?S.products.map(p=>{const v=lastV(p);return`<a class="card" href="#products/${p.id}" style="display:block"><div class="row"><b class="sp">${p.code} · ${X(p.name)}</b>${badge(p.status,PSC[p.status]||'#7c8aa5')}</div><div class="sm mut">${PT[p.type]} · v${v.n} · ${v.by?X(v.by)+' · ':''}${fmt(p.updated)}</div></a>`}).join(''):'<div class="empty">Belum ada produk. Klik "Produksi baru", atau buka tugas yang sudah punya hasil dan pilih "Jadikan produk".</div>'}`}
+function prodDetail(p){const v=curV(p),pr=proj(p.pid),fm=p.type==='doc'?['docx','pdf','md']:p.type==='sheet'?['xlsx']:['svg'];
+const view=p.type==='doc'?`<div class="m" style="max-width:100%">${md(v.content)}</div>`:p.type==='sheet'?sheetHtml(v.content):`<div style="background:#fff;border-radius:12px;padding:8px;text-align:center"><img alt="${X(p.name)}" style="max-width:100%;height:auto" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(v.content)}"></div>`;
+const srv=f=>f==='docx'||f==='pdf'||f==='xlsx';
+return`<a href="#products" class="sm mut">← Semua produk</a><div class="card" style="margin-top:8px"><div class="row"><h1 class="sp" style="margin:0">${p.code}</h1><select data-c="prst" data-id="${p.id}" style="width:auto">${opts(PS,p.status)}</select></div><h3 style="margin-top:6px">${X(p.name)}</h3><p class="sm mut">${PT[p.type]}${pr?' · Proyek '+pr.code:''} · Dibuat ${fmt(p.created)}</p>${p.brief?`<p class="sm"><b>Brief:</b> ${X(p.brief)}</p>`:''}
+<p class="sm mut">Draf AI belum diverifikasi. Periksa isi, klaim, dan angka sebelum dijual atau dipublikasikan.</p>
+<div class="chips">${p.versions.map(x=>`<button class="chip t ${x.n===v.n?'on':''}" data-a="pver" data-id="${p.id}" data-n="${x.n}">v${x.n}</button>`).join('')}</div>
+<p class="sm mut">Versi ${v.n} · ${X(v.by||'-')} · ${fmt(v.t)}${v.note?' · '+X(v.note):''}</p>${gdLinks(v)}
+<div class="row" style="margin-bottom:12px">${fm.map(f=>`<button class="btn sm" data-a="pdl" data-id="${p.id}" data-fm="${f}" ${srv(f)&&!live()?'disabled':''}>Unduh .${f}</button>`).join('')}<button class="btn sm" data-a="prevp" data-id="${p.id}" ${live()?'':'disabled'}>Revisi oleh AI</button><button class="btn sm" data-a="pedit" data-id="${p.id}">Edit manual</button><button class="btn sm" data-a="pqc" data-id="${p.id}" ${live()?'':'disabled'}>Minta QC (AI)</button><button class="btn sm" data-a="gdsend" data-id="${p.id}" ${live()?'':'disabled'}>Kirim ke Drive</button><button class="btn sm bad" data-a="pdel" data-id="${p.id}">Hapus</button></div>${view}</div>
+${v.qc?`<div class="card"><h2>Hasil QC${v.qcBy?' — '+X(v.qcBy):''} (draf AI)</h2><div class="m" style="max-width:100%">${md(v.qc)}</div></div>`:''}`}
+async function dlProduct(p,v,f){const base=(p.name||'produk').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'produk',name=`${base}-v${v.n}.${f}`;
+try{let blob;
+if(f==='md')blob=new Blob([v.content],{type:'text/markdown'});
+else if(f==='svg')blob=new Blob([v.content],{type:'image/svg+xml'});
+else{busy('Menyiapkan file…');const r=await fetch('/api/export',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+TOK},body:JSON.stringify({kind:p.type==='sheet'?'sheet':'doc',fmt:f,title:p.name,content:v.content})});
+if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw new Error(typeof j.detail==='string'?j.detail:'Error '+r.status)}blob=await r.blob()}
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+catch(er){toast('Gagal mengunduh: '+er.message)}finally{busy('')}}
+
+/* ---------- GOOGLE DRIVE ---------- */
+function gdCard(){const g=CFG&&CFG.gdrive;
+if(!g)return`<div class="card"><h2>Google Drive</h2><p class="sm mut">Status belum dimuat. <button class="btn sm" data-a="cfgre">Muat ulang</button></p></div>`;
+const st=g.connected?'<p class="sm">✔ Terhubung. File dikirim ke folder <b>'+X(g.folder)+'</b> di Drive Anda.</p>':g.configured?'<p class="sm">Kredensial tersimpan, tetapi belum terhubung ke akun Google.</p>':'<p class="sm">✖ Belum disiapkan.</p>';
+return`<div class="card"><h2>Google Drive</h2>${st}
+<details ${g.configured?'':'open'}><summary class="sm" style="cursor:pointer;margin-bottom:8px">Penyiapan di Google Cloud (sekali saja)</summary><ol class="sm mut" style="padding-left:18px"><li>Buka console.cloud.google.com dan buat proyek baru.</li><li>APIs &amp; Services → Library → aktifkan <b>Google Drive API</b>.</li><li>Layar persetujuan OAuth (Google Auth platform): isi nama aplikasi dan email, pilih <b>External</b>.</li><li>Credentials → Create credentials → OAuth client ID → tipe <b>Web application</b>. Pada <b>Authorized redirect URIs</b> isi: <code>${X(g.redirect_uri)}</code></li><li>Salin Client ID dan Client secret ke kolom di bawah.</li><li><b>Penting:</b> ubah status publikasi aplikasi menjadi <b>In production</b>. Jika tetap Testing, koneksi putus tiap 7 hari.</li></ol></details>
+<form data-f="gdcfg"><label>Client ID<input name="client_id" autocomplete="off" placeholder="${g.configured?'(tersimpan, isi hanya untuk mengganti)':'xxxx.apps.googleusercontent.com'}" ${g.configured?'':'required'}></label><label>Client secret<input type="password" name="client_secret" autocomplete="off" placeholder="${g.configured?'(tersimpan, isi hanya untuk mengganti)':''}" ${g.configured?'':'required'}></label><label>Nama folder di Drive<input name="folder_name" value="${X(g.folder)}"></label><div class="row"><button class="btn pri">Simpan</button>${g.configured?`<button type="button" class="btn ${g.connected?'':'pri'}" data-a="gdconnect">${g.connected?'Hubungkan ulang':'Hubungkan Google Drive'}</button>`:''}${g.connected?'<button type="button" class="btn bad" data-a="gddis">Putuskan</button>':''}</div></form>
+<p class="sm mut">Client secret dan token disimpan terenkripsi di database server Anda dan tidak ditampilkan lagi. Aplikasi hanya meminta izin <i>drive.file</i>: yang bisa diakses hanya file yang dibuat aplikasi ini, bukan seluruh Drive Anda.</p></div>`}
+const gdLinks=v=>(v.drive||[]).filter(d=>/^https:\/\//.test(d.url)).length?'<p class="sm">Di Drive: '+v.drive.filter(d=>/^https:\/\//.test(d.url)).map(d=>`<a href="${X(d.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">${X(d.label)}</a>`).join(' · ')+'</p>':'';
+
 /* ---------- ROUTER ---------- */
 function render(){const [r='home',a]=location.hash.slice(1).split('/');const route=NAV.some(n=>n[0]===r)?r:'home';
-const V={home:vHome,office:vOffice,employees:vEmps,projects:vProjs,meeting:vMeet,chat:vChat,stats:vStats,reports:vReps,settings:vSet}[route];
+const V={home:vHome,office:vOffice,employees:vEmps,projects:vProjs,products:vProducts,meeting:vMeet,chat:vChat,stats:vStats,reports:vReps,settings:vSet}[route];
 try{$('#view').innerHTML=V(a)}catch(err){console.error(err);$('#view').innerHTML='<div class="card"><h2>Halaman gagal ditampilkan</h2><p class="sm mut">'+X(err.message)+'</p><a class="btn pri" href="#home">Kembali ke Beranda</a></div>'}
 document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav===route));
 const c=S.company;$('#brand').innerHTML=brand();
@@ -345,9 +403,9 @@ return`<form data-f="task" data-id="${n?'':t.id}"><label>Judul tugas<input name=
 <label>Status<select name="status">${opts(Object.keys(TS).map(k=>[k,TS[k][0]]),t.status)}</select></label>
 <label>Kolaborasi dengan<select name="collab"><option value="">— tidak ada</option>${opts(S.emps.map(e=>[e.id,e.name+' — '+e.pos]),t.collab)}</select></label></div>
 <label>Progres: <span id="pv">${t.progress}</span>%<input type="range" name="progress" min="0" max="100" step="5" value="${t.progress}" data-c="range"></label>
-<label>Hasil / tautan deliverable (diisi manual)<textarea name="result">${X(t.result)}</textarea></label>
+${t.result?`<p class="sm" style="margin:0 0 4px"><b>Pratinjau hasil</b>${t.trunc?' <span style="color:var(--warn)">· Hasil mungkin terpotong karena batas panjang jawaban. Jalankan ulang oleh AI atau tulis lanjutannya.</span>':''}</p><div class="m" style="max-width:100%;max-height:45vh;overflow:auto;margin-bottom:10px">${md(t.result)}</div>`:''}<label>Hasil / tautan deliverable (dapat diedit)<textarea name="result" style="min-height:200px">${X(t.result)}</textarea></label>
 ${t.notes.length?`<p class="sm mut"><b>Catatan revisi:</b><br>${t.notes.map(X).join('<br>')}</p>`:''}
-<div class="row"><button class="btn pri">Simpan</button>${n?'':`<button type="button" class="btn bad" data-a="deltk" data-id="${t.id}">Hapus</button>`}</div></form>
+<div class="row"><button class="btn pri">Simpan</button>${n||!t.result?'':`<button type="button" class="btn" data-a="mkprod" data-id="${t.id}">Jadikan produk</button>`}${n?'':`<button type="button" class="btn bad" data-a="deltk" data-id="${t.id}">Hapus</button>`}</div></form>
 ${aiBlock(t,n)}
 ${!n&&t.status==='setuju'?`<hr style="border-color:var(--line)"><h3>Keputusan CEO</h3><form data-f="rev" data-id="${t.id}"><label>Catatan revisi (jika diminta)<input name="note"></label><div class="row"><button type="button" class="btn pri" data-a="approve" data-id="${t.id}">Setujui hasil</button><button class="btn">Minta revisi</button></div></form>`:''}`}
 
@@ -356,7 +414,7 @@ function vHome(){const c=S.company,T=S.tasks,act=T.filter(t=>t.status!=='selesai
 const k=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
 return`<div class="row" style="margin-bottom:14px"><div class="logo" style="width:48px;height:48px">${c.logo?`<img src="${c.logo}" alt="">`:X(c.name.slice(0,2).toUpperCase())}</div><div class="sp"><h1>${X(c.name)}</h1><div class="mut sm">CEO: ${X(c.ceo)} · ${S.emps.length} karyawan AI</div></div></div>
 ${banner()}
-<div class="grid" style="margin-bottom:14px">${k(S.emps.length,'Karyawan')}${k(S.projects.filter(p=>p.status!=='Dibatalkan').length,'Proyek')}${k(act,'Tugas aktif')}${k(done,'Tugas selesai')}${k(late,'Tugas tertunda')}${k(pend.length,'Menunggu persetujuan')}</div>
+<div class="grid" style="margin-bottom:14px">${k(S.emps.length,'Karyawan')}${k(S.projects.filter(p=>p.status!=='Dibatalkan').length,'Proyek')}${k(act,'Tugas aktif')}${k(done,'Tugas selesai')}${k(late,'Tugas tertunda')}${k(pend.length,'Menunggu persetujuan')}${k(S.products.length,'Produk')}</div>
 <div class="card"><h2>Kirim instruksi</h2><p class="sub sm" style="margin-bottom:8px">Pilih satu, beberapa, atau seluruh karyawan. Instruksi dicatat sebagai tugas (satu orang) atau proyek dengan tugas per orang (dua orang atau lebih).</p>
 <form data-f="cmd">${picker('cmd')}<label>Instruksi<textarea name="text" required placeholder="Contoh: Victoria, riset lima niche produk digital paling menjanjikan."></textarea></label>
 <div class="g2" style="gap:0 12px"><label>Prioritas<select name="pri">${opts(PRI,'Sedang')}</select></label><label>Deadline<input type="date" name="deadline"></label></div><button class="btn pri">Kirim instruksi</button></form></div>
@@ -394,7 +452,7 @@ return`<h1>Karyawan</h1><p class="sub">${S.emps.length} karyawan AI di bawah CEO
 function profile(e){const s=stat(e),my=S.tasks.filter(t=>t.emp===e.id),li=a=>a.map(x=>`<li>${X(x)}</li>`).join('');
 const hist=S.log.filter(l=>l.x.includes(e.name)).slice(0,8);
 return`<a href="#employees" class="sm mut">← Semua karyawan</a><div class="card" style="margin-top:8px"><div class="row">${av(e,72)}<div class="sp"><h1 style="margin:0">${X(e.name)}</h1><div class="mut">${e.full?X(e.full)+' · ':''}${X(e.pos)} · ${X(e.dept)}</div><div style="margin-top:6px">${badge(ES[s.k][0],ES[s.k][1])} <span class="sm mut">${X(room(s.room).name)}</span></div></div></div><p>${X(e.desc)}</p>
-<div class="row"><a class="btn pri" href="#chat" data-a="chatw" data-id="${e.id}">Buka chat</a><button class="btn" data-a="tkn" data-id="${e.id}">Beri tugas</button><button class="btn" data-a="brk" data-id="${e.id}">${e.brk?'Panggil kembali bekerja':'Istirahatkan'}</button><button class="btn" data-a="empr" data-id="${e.id}">Minta laporan</button><button class="btn" data-a="empe" data-id="${e.id}">Edit</button></div></div>
+<div class="row"><a class="btn pri" href="#chat" data-a="chatw" data-id="${e.id}">Buka chat</a><button class="btn" data-a="tkn" data-id="${e.id}">Beri tugas</button><button class="btn" data-a="brk" data-id="${e.id}">${e.brk?'Panggil kembali bekerja':'Istirahatkan'}</button><button class="btn" data-a="empr" data-id="${e.id}">Minta laporan</button><button class="btn" data-a="prodn" data-id="${e.id}">Produksi produk</button><button class="btn" data-a="empe" data-id="${e.id}">Edit</button></div></div>
 <div class="g2"><div class="card"><h3>Kepribadian</h3><div class="row">${e.pers.map(p=>badge(p,'var(--ac)')).join('')}</div><h3 style="margin-top:14px">Gaya komunikasi</h3><p class="sm mut">${X(e.style)}</p>${e.focus?`<h3>Pertanyaan kunci</h3><p class="sm mut">${X(e.focus)}</p>`:''}<h3>Keahlian</h3><div class="row">${e.skills.map(p=>badge(p,'#8da0c6')).join('')}</div></div>
 <div class="card"><h3>Tanggung jawab</h3><ul class="sm" style="padding-left:18px;margin:0">${li(e.resp)}</ul><h3 style="margin-top:14px">Output wajib</h3><div class="sm mut">${e.outs.map(X).join(' · ')}</div></div></div>
 <div class="card"><h2>Daftar tugas</h2>${my.length?my.map(taskRow).join(''):'<div class="empty">Belum ada tugas untuk karyawan ini.</div>'}</div>
@@ -461,8 +519,8 @@ return`<h1>Pengaturan</h1><p class="sub">Semua identitas dan struktur dapat diub
 <div class="row" style="margin-bottom:12px"><div class="logo">${c.logo?`<img src="${c.logo}" alt="">`:X(c.name.slice(0,2).toUpperCase())}</div><label style="margin:0;flex:1">Logo (maks. 300 KB)<input type="file" accept="image/*" data-c="logo"></label>${c.logo?'<button type="button" class="btn sm" data-a="dlogo">Hapus logo</button>':''}</div><button class="btn pri">Simpan perusahaan</button></form><p class="sm mut">Level otonomi hanya tersimpan sebagai preferensi; belum ada AI yang bekerja otomatis.</p></div>
 <div class="card"><div class="row"><h2 class="sp" style="margin:0">Karyawan</h2><button class="btn pri sm" data-a="empn">Tambah karyawan</button></div>${S.emps.map(e=>`<div class="item" style="cursor:default">${av(e,34)}<div class="sp"><b>${X(e.name)}</b><div class="sm mut">${X(e.pos)} · ${X(room(e.room).name)}</div></div><button class="btn sm" data-a="empe" data-id="${e.id}">Edit</button><button class="btn sm bad" data-a="empd" data-id="${e.id}">Hapus</button></div>`).join('')}</div>
 <div class="card"><h2>Ruangan</h2>${S.rooms.map(r=>`<div class="row" style="margin-bottom:8px"><input data-c="rn" data-id="${r.id}" value="${X(r.name)}" style="flex:1;min-width:150px;margin:0" aria-label="Nama ruangan"><input data-c="rf" data-id="${r.id}" value="${X(r.fn)}" style="flex:1;min-width:150px;margin:0" aria-label="Fungsi ruangan"></div>`).join('')}<p class="sm mut">Nama dan fungsi ruangan dapat diubah. Penempatan karyawan diatur di form edit karyawan. Tata letak 13 ruangan bersifat tetap pada versi ini.</p></div>
-${live()?`<div class="card"><h2>Pencarian web (Tavily)</h2>${CFG?`<p class="sm">${CFG.tavily.set?'✔ Kunci terpasang: <b>'+X(CFG.tavily.hint)+'</b> (sumber: '+X(CFG.tavily.source)+')':'✖ Belum ada kunci Tavily.'}</p>`:'<p class="sm mut">Status belum dimuat. <button class="btn sm" data-a="cfgre">Muat ulang</button></p>'}<form data-f="tvly"><label>Kunci API Tavily baru<input type="password" name="key" autocomplete="off" placeholder="tvly-..." required></label><div class="row"><button class="btn pri">Simpan kunci</button>${CFG&&CFG.tavily.set?'<button type="button" class="btn" data-a="tvtest">Tes koneksi</button><button type="button" class="btn bad" data-a="tvdel">Hapus kunci</button>':''}</div></form><p class="sm mut">Kunci dikirim ke server Anda dan disimpan terenkripsi di database. Kunci tidak ditampilkan lagi, tidak masuk ekspor data, dan tidak disimpan di browser. Mengganti kunci langsung berlaku. Tes koneksi memakai 1 kredit Tavily. Hanya karyawan yang diberi izin (form edit karyawan) yang memakai pencarian. Batas harian: ${CFG?CFG.search_cap:'-'} pencarian.</p></div>`:''}<div class="card"><h2>Data</h2>${live()?'<p class="sm"><span class="syncl">'+syncLabel()+'</span></p><div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="pushnow">Simpan ke database sekarang</button><button class="btn sm" data-a="pullnow">Muat dari database</button></div>':'<p class="sm mut">Login untuk menyimpan data ke database.</p>'}<div class="row"><button class="btn" data-a="exp">Ekspor JSON</button><label class="btn" style="margin:0;cursor:pointer">Impor JSON<input type="file" accept="application/json" data-c="imp" style="display:none"></label><button class="btn bad" data-a="reset">Reset ke blueprint</button></div></div>
-<div class="card"><h2>Status sistem</h2><div class="sm"><p>${persist?'✔':'✖'} Penyimpanan lokal browser (hanya perangkat ini)</p><p>${API?'✔':'✖'} Backend ${API?'aktif (model '+X(API.model)+')':'tidak terdeteksi'}</p><p>${live()?'✔':'✖'} Login CEO ${live()?'berhasil':'belum login'}${API&&!live()?' <button class="btn sm" data-a="lg">Login</button>':''}</p><p>${live()?'✔':'✖'} Chat dan pendapat meeting memakai Claude${live()?'':' (saat ini simulasi template)'}</p><p>${CFG&&CFG.tavily&&CFG.tavily.set?'✔ Pencarian web (Tavily) aktif':'✖ Pencarian web (Tavily) belum diatur'}</p><p>${live()&&SYNC==='ok'?'✔':'✖'} Database permanen <span class="syncl">${live()?syncLabel():'(login diperlukan)'}</span></p><p>${live()?'✔':'✖'} Pengerjaan tugas dan koordinasi antarkaryawan oleh AI${live()?' (berjalan saat Anda menekan tombol dan halaman terbuka; belum berjalan di latar belakang)':' (login diperlukan)'}</p>${live()?'<div id="usg" class="sm mut" style="margin:8px 0">Memuat pemakaian token…</div><button class="btn sm" data-a="out">Keluar</button>':''}<p class="mut">Langkah berikutnya sesuai blueprint bagian 14: database permanen, memori per karyawan, dan antrean tugas agar karyawan dapat mengerjakan tugas, bukan hanya mengobrol.</p></div></div>`}
+${live()?`<div class="card"><h2>Pencarian web (Tavily)</h2>${CFG?`<p class="sm">${CFG.tavily.set?'✔ Kunci terpasang: <b>'+X(CFG.tavily.hint)+'</b> (sumber: '+X(CFG.tavily.source)+')':'✖ Belum ada kunci Tavily.'}</p>`:'<p class="sm mut">Status belum dimuat. <button class="btn sm" data-a="cfgre">Muat ulang</button></p>'}<form data-f="tvly"><label>Kunci API Tavily baru<input type="password" name="key" autocomplete="off" placeholder="tvly-..." required></label><div class="row"><button class="btn pri">Simpan kunci</button>${CFG&&CFG.tavily.set?'<button type="button" class="btn" data-a="tvtest">Tes koneksi</button><button type="button" class="btn bad" data-a="tvdel">Hapus kunci</button>':''}</div></form><p class="sm mut">Kunci dikirim ke server Anda dan disimpan terenkripsi di database. Kunci tidak ditampilkan lagi, tidak masuk ekspor data, dan tidak disimpan di browser. Mengganti kunci langsung berlaku. Tes koneksi memakai 1 kredit Tavily. Hanya karyawan yang diberi izin (form edit karyawan) yang memakai pencarian. Batas harian: ${CFG?CFG.search_cap:'-'} pencarian.</p></div>`:''}${live()?gdCard():''}<div class="card"><h2>Data</h2>${live()?'<p class="sm"><span class="syncl">'+syncLabel()+'</span></p><div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="pushnow">Simpan ke database sekarang</button><button class="btn sm" data-a="pullnow">Muat dari database</button></div>':'<p class="sm mut">Login untuk menyimpan data ke database.</p>'}<div class="row"><button class="btn" data-a="exp">Ekspor JSON</button><label class="btn" style="margin:0;cursor:pointer">Impor JSON<input type="file" accept="application/json" data-c="imp" style="display:none"></label><button class="btn bad" data-a="reset">Reset ke blueprint</button></div></div>
+<div class="card"><h2>Status sistem</h2><div class="sm"><p>${persist?'✔':'✖'} Penyimpanan lokal browser (hanya perangkat ini)</p><p>${API?'✔':'✖'} Backend ${API?'aktif (model '+X(API.model)+')':'tidak terdeteksi'}</p><p>${live()?'✔':'✖'} Login CEO ${live()?'berhasil':'belum login'}${API&&!live()?' <button class="btn sm" data-a="lg">Login</button>':''}</p><p>${live()?'✔':'✖'} Chat dan pendapat meeting memakai Claude${live()?'':' (saat ini simulasi template)'}</p><p>${CFG&&CFG.tavily&&CFG.tavily.set?'✔ Pencarian web (Tavily) aktif':'✖ Pencarian web (Tavily) belum diatur'}</p><p>${CFG&&CFG.gdrive&&CFG.gdrive.connected?'✔ Google Drive terhubung':'✖ Google Drive belum terhubung'}</p><p>${live()&&SYNC==='ok'?'✔':'✖'} Database permanen <span class="syncl">${live()?syncLabel():'(login diperlukan)'}</span></p><p>${live()?'✔':'✖'} Pengerjaan tugas dan koordinasi antarkaryawan oleh AI${live()?' (berjalan saat Anda menekan tombol dan halaman terbuka; belum berjalan di latar belakang)':' (login diperlukan)'}</p>${live()?'<div id="usg" class="sm mut" style="margin:8px 0">Memuat pemakaian token…</div><button class="btn sm" data-a="out">Keluar</button>':''}<p class="mut">Langkah berikutnya sesuai blueprint bagian 14: database permanen, memori per karyawan, dan antrean tugas agar karyawan dapat mengerjakan tugas, bukan hanya mengobrol.</p></div></div>`}
 function empForm(e){const n=!e;e=e||{name:'',full:'',focus:'',pos:'',dept:'',room:'res',color:'#4aa3ff',desc:'',pers:[],skills:[],resp:[],style:''};
 return`<form data-f="emp" data-id="${n?'':e.id}"><label>Nama panggilan<input name="name" required value="${X(e.name)}"></label><label>Nama lengkap<input name="full" value="${X(e.full||'')}"></label><label>Jabatan<input name="pos" required value="${X(e.pos)}"></label><label>Departemen<input name="dept" value="${X(e.dept)}"></label>
 <div class="g2" style="gap:0 12px"><label>Ruang kerja<select name="room">${opts(S.rooms.map(r=>[r.id,r.name]),e.room)}</select></label><label>Warna avatar<input type="color" name="color" value="${e.color}" style="height:40px;padding:3px"></label></div>
@@ -471,7 +529,20 @@ return`<form data-f="emp" data-id="${n?'':e.id}"><label>Nama panggilan<input nam
 /* ---------- ACTIONS ---------- */
 const csv=s=>s.split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
 function mkTask(o){const t=Object.assign({id:uid('t'),code:'T-'+String(++S.seq.t).padStart(3,'0'),pid:'',title:'',desc:'',goal:'',exp:'',emp:'',pri:'Sedang',deadline:'',status:'baru',progress:0,collab:'',result:'',notes:[]},o);S.tasks.push(t);return t}
-const A={lg(){loginSheet()},planp(d){planProject(d.id)},runp(d){execProject(d.id)},stopp(){ABORT=true;toast('Akan berhenti setelah langkah ini selesai')},cancp(d){const p=proj(d.id);ask('Batalkan eksekusi dan hapus rencana?',()=>{p.run=null;save();render()})},async runtk(d){closeSheet();if(RUNNING)return toast('Masih ada proses AI yang berjalan.');RUNNING=true;render();try{await runTask(d.id);toast('Draf selesai. Menunggu persetujuan Anda.')}catch(er){toast('Gagal: '+er.message)}finally{RUNNING=false;render()}},cfgre(){loadCfg()},async tvtest(){try{toast('Menguji koneksi…');await api('/api/settings/tavily/test',{});toast('Koneksi Tavily berhasil')}catch(e){toast(e.message)}},tvdel(){ask('Hapus kunci Tavily? Pencarian web nonaktif sampai kunci baru disimpan.',async()=>{try{CFG=await api('/api/settings/tavily',{key:''},'PUT');toast('Kunci dihapus');render()}catch(e){toast(e.message)}})},async cuse(){closeSheet();dirty=false;SV=0;await syncLoad()},async cover(){closeSheet();SV=window._cv||SV;await push()},async pushnow(){clearTimeout(syncT);await push();toast(syncLabel())},async pullnow(){dirty=false;SV=0;await syncLoad();toast(syncLabel())},out(){TOK='';SYNC='off';SV=0;CFG=null;try{sessionStorage.removeItem('adh_tok')}catch(e){}render();toast('Anda sudah keluar')},
+const A={lg(){loginSheet()},
+async gdconnect(){try{const j=await api('/api/gdrive/auth-url');location.href=j.url}catch(er){toast(er.message)}},
+gddis(){ask('Putuskan Google Drive? File yang sudah dikirim tetap ada di Drive Anda.',async()=>{try{CFG=await api('/api/settings/gdrive/token',undefined,'DELETE');toast('Koneksi diputus');render()}catch(er){toast(er.message)}})},
+gdsend(d){const p=findP(d.id),g=CFG&&CFG.gdrive;
+if(!g||!g.connected)return sheet('Kirim ke Google Drive','<p>Google Drive belum terhubung.</p><a class="btn pri" href="#settings">Buka Pengaturan</a>');
+const o=p.type==='doc'?[['gdoc','Google Docs (bisa diedit)'],['docx','.docx'],['pdf','.pdf'],['md','.md']]:p.type==='sheet'?[['gsheet','Google Sheets (bisa diedit)'],['xlsx','.xlsx']]:[['svg','.svg']];
+sheet('Kirim ke Google Drive',`<form data-f="gdsend" data-id="${p.id}"><p class="sm">${X(p.code)} · versi ${curV(p).n} akan dikirim ke folder <b>${X(g.folder)}</b>.${p.status==='Draf'?' <span style="color:var(--warn)">Produk masih berstatus Draf.</span>':''}</p><label>Format<select name="fmt">${opts(o,o[0][0])}</select></label><p class="sm mut">Setiap pengiriman membuat file baru. Konversi ke Google Docs atau Sheets belum saya uji di akun Anda; bila gagal, pilih format file asli.</p><button class="btn pri">Kirim</button></form>`)},prodn(d){if(!live())return toast('Login diperlukan.');sheet('Produksi baru',prodForm(d.id))},prevp(d){const p=findP(d.id);sheet('Revisi oleh AI',prodForm(p.emp,p))},pver(d){UI.pv[d.id]=+d.n;render()},pdl(d){const p=findP(d.id);dlProduct(p,curV(p),d.fm)},
+pedit(d){const p=findP(d.id),v=curV(p);sheet('Edit manual',`<form data-f="pedit" data-id="${p.id}"><label>Isi (${p.type==='sheet'?'JSON spreadsheet':p.type==='svg'?'kode SVG':'Markdown'})<textarea name="content" style="min-height:300px;font-family:ui-monospace,monospace;font-size:12px">${X(v.content)}</textarea></label><button class="btn pri">Simpan sebagai versi baru</button></form>`)},
+async pqc(d){if(RUNNING)return toast('Masih ada proses AI yang berjalan.');const p=findP(d.id),v=curV(p),rv=S.emps.find(x=>x.skills.some(s=>/quality/i.test(s)))||S.emps[0];RUNNING=true;
+try{busy(`${rv.name} melakukan QC…`);const j=await work(rv,'review',`Lakukan QC produk "${p.name}" (${PT[p.type]}) terhadap brief: ${p.brief||'-'}.\n\nISI PRODUK:\n${cut(v.content,9000)}\n\nPeriksa kelengkapan, kejelasan, kesalahan, bagian [PERLU DIISI], klaim tanpa bukti, dan kesiapan dijual. Tutup dengan keputusan: LOLOS atau PERLU PERBAIKAN.`,'',p.pid,false);
+v.qc=j.text;v.qcBy=rv.name;if(p.status==='Draf')p.status='QC';log(`${rv.name} melakukan QC ${p.code}`);save()}
+catch(er){toast('Gagal QC: '+er.message)}finally{busy('');RUNNING=false;render()}},
+pdel(d){ask('Hapus produk beserta semua versinya?',()=>{S.products=S.products.filter(x=>x.id!==d.id);log('Produk dihapus');save();location.hash='products';render()})},
+mkprod(d){const t=S.tasks.find(x=>x.id===d.id);const p=mkProduct({name:t.title,type:'doc',pid:t.pid,emp:t.emp,brief:t.desc||t.exp||'',content:t.result,note:'Dari tugas '+t.code,by:emp(t.emp)?emp(t.emp).name:''});save();closeSheet();location.hash='products/'+p.id},planp(d){planProject(d.id)},runp(d){execProject(d.id)},stopp(){ABORT=true;toast('Akan berhenti setelah langkah ini selesai')},cancp(d){const p=proj(d.id);ask('Batalkan eksekusi dan hapus rencana?',()=>{p.run=null;save();render()})},async runtk(d){closeSheet();if(RUNNING)return toast('Masih ada proses AI yang berjalan.');RUNNING=true;render();try{await runTask(d.id);toast(S.tasks.find(x=>x.id===d.id).trunc?'Draf selesai, tetapi mungkin terpotong karena batas panjang jawaban.':'Draf selesai. Menunggu persetujuan Anda.')}catch(er){toast('Gagal: '+er.message)}finally{RUNNING=false;render()}},cfgre(){loadCfg()},async tvtest(){try{toast('Menguji koneksi…');await api('/api/settings/tavily/test',{});toast('Koneksi Tavily berhasil')}catch(e){toast(e.message)}},tvdel(){ask('Hapus kunci Tavily? Pencarian web nonaktif sampai kunci baru disimpan.',async()=>{try{CFG=await api('/api/settings/tavily',{key:''},'PUT');toast('Kunci dihapus');render()}catch(e){toast(e.message)}})},async cuse(){closeSheet();dirty=false;SV=0;await syncLoad()},async cover(){closeSheet();SV=window._cv||SV;await push()},async pushnow(){clearTimeout(syncT);await push();toast(syncLabel())},async pullnow(){dirty=false;SV=0;await syncLoad();toast(syncLabel())},out(){TOK='';SYNC='off';SV=0;CFG=null;try{sessionStorage.removeItem('adh_tok')}catch(e){}render();toast('Anda sudah keluar')},
 close:closeSheet,yes(){closeSheet();window._ask&&window._ask()},
 pk(d){const s=P[d.g];s.has(d.id)?s.delete(d.id):s.add(d.id);pick(d.g)},pkall(d){S.emps.forEach(e=>P[d.g].add(e.id));pick(d.g)},pknone(d){P[d.g].clear();pick(d.g)},
 emp(d){location.hash='employees/'+d.id},
@@ -505,14 +576,30 @@ acc(d){S.company.accent=d.id;save();applyTheme();render()},dlogo(){S.company.log
 empn(){sheet('Karyawan baru',empForm())},empe(d){sheet('Edit karyawan',empForm(emp(d.id)))},
 empd(d){const e=emp(d.id);ask(`Hapus ${e.name}? Tugasnya akan menjadi belum ditugaskan.`,()=>{S.emps=S.emps.filter(x=>x.id!==e.id);S.tasks.forEach(t=>{if(t.emp===e.id)t.emp='';if(t.collab===e.id)t.collab=''});S.projects.forEach(p=>{p.team=p.team.filter(i=>i!==e.id);if(p.leader===e.id)p.leader=''});S.meetings.forEach(m=>m.ids=m.ids.filter(i=>i!==e.id));log(`${e.name} dihapus dari perusahaan`);save();location.hash='employees';render()})},
 exp(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='adhitama-backup.json';a.click();toast('Ekspor dimulai (jika browser mengizinkan unduhan)')},
-reset(){ask('Semua data akan diganti dengan blueprint awal. Lanjutkan?',()=>{S=defaults();save();applyTheme();buildNav();location.hash='home';render()})}};
+reset(){ask('Semua data akan diganti dengan blueprint awal. Lanjutkan?',()=>{S=defaults();norm();save();applyTheme();buildNav();location.hash='home';render()})}};
 
-const F={async tvly(f,e){try{CFG=await api('/api/settings/tavily',{key:f.get('key').trim()},'PUT');e.reset();toast('Kunci Tavily disimpan');render()}catch(er){toast(er.message)}},async login(f){try{const j=await api('/api/login',{password:f.get('pw')});TOK=j.token;try{sessionStorage.setItem('adh_tok',TOK)}catch(e){}closeSheet();render();toast('Login berhasil');syncLoad();loadCfg()}catch(er){toast(er.message)}},
+const F={async gdcfg(f,e){try{CFG=await api('/api/settings/gdrive',{client_id:f.get('client_id').trim(),client_secret:f.get('client_secret').trim(),folder_name:f.get('folder_name').trim()},'PUT');toast('Pengaturan Google Drive disimpan');render()}catch(er){toast(er.message)}},
+async gdsend(f,e){const p=findP(e.dataset.id),v=curV(p),sel=f.get('fmt'),conv=sel==='gdoc'||sel==='gsheet',ff=sel==='gdoc'?'docx':sel==='gsheet'?'xlsx':sel;closeSheet();
+try{busy('Mengirim ke Google Drive…');const j=await api('/api/gdrive/upload',{kind:p.type,fmt:ff,title:p.name,code:p.code,version:v.n,content:v.content,convert:conv});
+v.drive=v.drive||[];v.drive.push({label:(sel==='gdoc'?'Google Docs':sel==='gsheet'?'Google Sheets':'.'+ff)+' · '+fmt(new Date().toISOString()),url:j.url||'',t:new Date().toISOString()});log(`${p.code} v${v.n} dikirim ke Google Drive`);save();toast('Terkirim ke Google Drive')}
+catch(er){toast('Gagal: '+er.message)}finally{busy('');render()}},
+async prod(f,e){if(!live())return toast('Login diperlukan untuk produksi AI.');if(RUNNING)return toast('Masih ada proses AI yang berjalan.');
+const prod=e.dataset.prod?findP(e.dataset.prod):null;closeSheet();RUNNING=true;
+try{const eid=f.get('emp'),type=prod?prod.type:f.get('type'),name=prod?prod.name:f.get('name'),brief=f.get('brief'),pid=prod?prod.pid:f.get('pid');
+const jr=await produce({emp:eid,type,name,brief:prod?prod.brief:brief,pid,useCtx:!prod&&f.get('ctx')==='on',prod,notes:brief});const content=jr.text,tw=jr.truncated?' Peringatan: hasil mungkin terpotong karena batas panjang.':'';
+if(prod){addVersion(prod,content,'Revisi AI: '+cut(brief,120),emp(eid).name);prod.status='Draf';log(`${emp(eid).name} merevisi ${prod.code}`);save();toast('Versi baru dibuat.'+tw)}
+else{const p=mkProduct({name,type,pid,emp:eid,brief,content,note:'Versi awal',by:emp(eid).name});save();location.hash='products/'+p.id;toast('Produk dibuat sebagai draf.'+tw)}}
+catch(er){toast('Gagal: '+er.message)}finally{RUNNING=false;render()}},
+pedit(f,e){const p=findP(e.dataset.id),c=f.get('content');
+if(p.type==='sheet'){try{JSON.parse(c)}catch(er){return toast('JSON tidak valid')}}
+if(p.type==='svg'&&!/^\s*<svg[\s\S]*<\/svg>\s*$/i.test(c))return toast('Harus berupa satu elemen <svg>');
+addVersion(p,c,'Edit manual','CEO');log(`${p.code} diedit manual`);save();closeSheet();render()},
+async tvly(f,e){try{CFG=await api('/api/settings/tavily',{key:f.get('key').trim()},'PUT');e.reset();toast('Kunci Tavily disimpan');render()}catch(er){toast(er.message)}},async login(f){try{const j=await api('/api/login',{password:f.get('pw')});TOK=j.token;try{sessionStorage.setItem('adh_tok',TOK)}catch(e){}closeSheet();render();toast('Login berhasil');syncLoad();loadCfg()}catch(er){toast(er.message)}},
 cmd(f,e){if(!P.cmd.size)return toast('Pilih minimal satu karyawan');const text=f.get('text'),ids=[...P.cmd],base={pri:f.get('pri'),deadline:f.get('deadline')||''};let pid='';
 if(ids.length>1){const code='AE-'+String(++S.seq.p).padStart(3,'0');const p={id:uid('p'),code,title:text.slice(0,70),cat:'Seluruh Perusahaan',obj:text,exp:'Sesuai instruksi CEO',pri:base.pri,deadline:base.deadline,leader:ids.includes('e1')?'e1':ids[0],team:ids,status:'Dalam Proses',created:new Date().toISOString(),thread:[{who:'CEO',kind:'instruksi',text,t:new Date().toISOString()}]};S.projects.push(p);pid=p.id}
 ids.forEach(i=>mkTask(Object.assign({pid,title:text.slice(0,70),desc:text,emp:i},base)));log(`Instruksi CEO untuk ${ids.map(i=>emp(i).name).join(', ')}: ${text.slice(0,60)}`);P.cmd.clear();save();render();toast('Instruksi dikirim')},
 task(f,e){const o={title:f.get('title'),desc:f.get('desc'),goal:f.get('goal'),exp:f.get('exp'),emp:f.get('emp'),pid:f.get('pid'),pri:f.get('pri'),deadline:f.get('deadline'),status:f.get('status'),collab:f.get('collab'),progress:+f.get('progress'),result:f.get('result')};const id=e.dataset.id;
-if(id){const t=S.tasks.find(t=>t.id===id);if(t.status!==o.status)log(`${t.code} (${emp(o.emp)?emp(o.emp).name:'-'}): ${TS[t.status][0]} → ${TS[o.status][0]}`);if(o.status==='selesai')o.progress=100;Object.assign(t,o)}else{const t=mkTask(o);log(`Tugas ${t.code} dibuat untuk ${emp(o.emp)?emp(o.emp).name:'-'}`)}
+if(id){const t=S.tasks.find(t=>t.id===id);if(t.status!==o.status)log(`${t.code} (${emp(o.emp)?emp(o.emp).name:'-'}): ${TS[t.status][0]} → ${TS[o.status][0]}`);if(o.status==='selesai')o.progress=100;if(o.result!==t.result)t.trunc=false;Object.assign(t,o)}else{const t=mkTask(o);log(`Tugas ${t.code} dibuat untuk ${emp(o.emp)?emp(o.emp).name:'-'}`)}
 if(o.status==='kolab'&&o.collab&&emp(o.collab)){const p=proj(o.pid);if(p)p.thread.push({who:emp(o.emp)?emp(o.emp).name:'-',kind:'serah-terima',text:`Meminta masukan dari ${emp(o.collab).name} untuk "${o.title}"`,t:new Date().toISOString()})}
 save();closeSheet();render()},
 rev(f,e){const t=S.tasks.find(t=>t.id===e.dataset.id);t.status='revisi';t.progress=Math.min(t.progress,80);if(f.get('note'))t.notes.push(f.get('note'));log(`CEO meminta revisi ${t.code}`);save();closeSheet();render()},
@@ -525,7 +612,7 @@ async chat(f){const t=f.get('text'),c=UI.chan;const hist=(S.chats[c]||[]).filter
 const who=c==='team'?relevant(t):[emp(c)];
 if(!live()){setTimeout(()=>{who.forEach(e=>(S.chats[c]=S.chats[c]||[]).push({from:e.id,text:replyFor(e,t)}));save();if(location.hash.startsWith('#chat'))render()},500);return}
 toast('Menunggu balasan AI…');
-await Promise.all(who.map(async e=>{try{const wb=canWeb(e)&&!!(CFG&&CFG.tavily&&CFG.tavily.set);const j=await call(e,t,c==='team'?[]:hist,wb);(S.chats[c]=S.chats[c]||[]).push({from:e.id,text:j.text,ai:1,src:j.sources||[],n:j.searches||0})}catch(er){(S.chats[c]=S.chats[c]||[]).push({from:e.id,text:'[Gagal memanggil AI: '+er.message+']',err:1})}}));
+await Promise.all(who.map(async e=>{try{const wb=canWeb(e)&&!!(CFG&&CFG.tavily&&CFG.tavily.set);const j=await call(e,t,c==='team'?[]:hist,wb);(S.chats[c]=S.chats[c]||[]).push({from:e.id,text:j.text+(j.truncated?'\n\n*(Jawaban mungkin terpotong. Ketik "lanjutkan" untuk meneruskan.)*':''),ai:1,src:j.sources||[],n:j.searches||0})}catch(er){(S.chats[c]=S.chats[c]||[]).push({from:e.id,text:'[Gagal memanggil AI: '+er.message+']',err:1})}}));
 save();if(location.hash.startsWith('#chat'))render()},
 fin(f){S.fin.unshift({id:uid('f'),type:f.get('type'),amt:+f.get('amt'),note:f.get('note'),date:today()});log('Transaksi dicatat: '+f.get('note'));save();render()},
 co(f){Object.assign(S.company,{name:f.get('name'),ceo:f.get('ceo'),desc:f.get('desc'),theme:f.get('theme'),cur:f.get('cur'),level:+f.get('level')});save();applyTheme();render();toast('Perusahaan disimpan')},
@@ -537,14 +624,16 @@ document.addEventListener('click',ev=>{const a=ev.target.closest('[data-a]');if(
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;if(F[f.dataset.f])F[f.dataset.f](new FormData(f),f)});
 document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.c==='range')$('#pv').textContent=t.value});
 document.addEventListener('change',ev=>{const t=ev.target,c=t.dataset.c;if(!c)return;
+if(c==='prst'){const p=findP(t.dataset.id);p.status=t.value;log(`${p.code} → ${t.value}`);save();render()}
 if(c==='rvw'){const p=proj(t.dataset.id);if(p&&p.run)p.run.review=t.checked;save();render()}
 if(c==='pst'){const p=proj(t.dataset.id);p.status=t.value;log(`${p.code} → ${t.value}`);save();render()}
 if(c==='rn'){room(t.dataset.id).name=t.value||room(t.dataset.id).name;save();toast('Nama ruangan disimpan')}
 if(c==='rf'){room(t.dataset.id).fn=t.value;save();toast('Fungsi ruangan disimpan')}
 if(c==='logo'&&t.files[0]){const fl=t.files[0];if(fl.size>307200)return toast('Logo terlalu besar (maks. 300 KB)');const r=new FileReader();r.onload=()=>{S.company.logo=r.result;save();render()};r.readAsDataURL(fl)}
-if(c==='imp'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.emps||!d.company)throw 0;S=d;save();applyTheme();buildNav();render();toast('Data diimpor')}catch(e){toast('File tidak valid')}};r.readAsText(t.files[0])}});
+if(c==='imp'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.emps||!d.company)throw 0;S=d;norm();save();applyTheme();buildNav();render();toast('Data diimpor')}catch(e){toast('File tidak valid')}};r.readAsText(t.files[0])}});
 window.addEventListener('hashchange',()=>{closeSheet();render()});
-load();fixRuns();applyTheme();buildNav();render();detect();
+load();norm();fixRuns();applyTheme();buildNav();render();detect();
+{const gq=new URLSearchParams(location.search).get('gdrive');if(gq){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>{toast({ok:'Google Drive terhubung',batal:'Izin dibatalkan',gagal:'Gagal menghubungkan Google Drive. Periksa Client ID, secret, dan URI pengalihan.','tanpa-token':'Google tidak mengirim token. Cabut izin lama di akun Google lalu coba lagi.','izin-kurang':'Izin Drive belum diberikan penuh. Coba lagi dan centang izin Drive.'}[gq]||'Selesai');loadCfg()},700)}}
 </script>
 </body>
 </html>

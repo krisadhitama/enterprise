@@ -31,3 +31,9 @@ Catatan: login masih satu akun CEO. Tampilan (public/index.html) belum terhubung
 ## Pencarian web (Tavily)
 - Isi kunci dari Pengaturan > Pencarian web, atau lewat variabel TAVILY_API_KEY. Kunci dari Pengaturan disimpan terenkripsi (kunci enkripsi diturunkan dari APP_SECRET); jika APP_SECRET diganti, simpan ulang kunci Tavily.
 - DAILY_SEARCH_CAP membatasi pencarian per hari.
+
+## Pengerjaan tugas oleh AI
+- POST /api/work menjalankan satu langkah (task/plan/review/merge). Orkestrasi berjalan di browser, satu permintaan per langkah, sehingga tiap permintaan tetap di bawah batas waktu fungsi.
+
+## Produk
+- Menu Produk menyimpan produk (dokumen, spreadsheet, SVG) beserta versi dan status di database aplikasi. POST /api/export membuat .docx, .pdf, dan .xlsx saat diunduh; .md dan .svg dibuat di browser.

@@ -4,3 +4,6 @@ anthropic
 pydantic
 psycopg[binary]
 cryptography
+python-docx
+openpyxl
+reportlab
