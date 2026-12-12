@@ -37,3 +37,8 @@ Catatan: login masih satu akun CEO. Tampilan (public/index.html) belum terhubung
 
 ## Produk
 - Menu Produk menyimpan produk (dokumen, spreadsheet, SVG) beserta versi dan status di database aplikasi. POST /api/export membuat .docx, .pdf, dan .xlsx saat diunduh; .md dan .svg dibuat di browser.
+
+## Google Drive
+- Buat OAuth client (Web application) di Google Cloud, isi Authorized redirect URI dengan https://DOMAIN-ANDA/api/gdrive/callback, lalu isi Client ID/secret di Pengaturan > Google Drive dan klik Hubungkan.
+- Ubah status publikasi consent screen menjadi In production, jika tidak refresh token kedaluwarsa tiap 7 hari.
+- Izin yang diminta hanya drive.file (hanya file yang dibuat aplikasi ini).
