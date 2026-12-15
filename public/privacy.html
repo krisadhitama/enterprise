@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kebijakan Privasi — Adhitama Enterprise</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<style>
+:root{--bg:#060b17;--card:#0e1b37;--line:#1c2d54;--tx:#eaf0ff;--mut:#8da0c6;--ac:#4aa3ff}
+@media(prefers-color-scheme:light){:root{--bg:#f2f5fc;--card:#fff;--line:#d5def1;--tx:#0b1530;--mut:#586a8f}}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:18px;margin:28px 0 8px}
+.mut{color:var(--mut)}a{color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 18px;margin:14px 0}
+</style>
+</head>
+<body><main>
+<h1>Kebijakan Privasi</h1>
+<p class="mut">Adhitama Enterprise · Terakhir diperbarui: 15 Desember 2026 · <a href="/about.html">Beranda</a></p>
+
+<h2>1. Tentang aplikasi</h2>
+<p>Adhitama Enterprise adalah aplikasi web pribadi dengan satu pemilik (CEO). Aplikasi tidak dibuka untuk umum dan tidak menjual atau membagikan data kepada pihak lain untuk tujuan iklan.</p>
+
+<h2>2. Data Google yang diakses</h2>
+<div class="card">
+<ul>
+<li><b>Izin yang diminta:</b> hanya <code>https://www.googleapis.com/auth/drive.file</code>. Dengan izin ini aplikasi hanya dapat membuat dan mengakses file serta folder yang dibuat oleh aplikasi itu sendiri. Aplikasi tidak dapat melihat, membaca, atau mengubah file lain di Google Drive pemilik.</li>
+<li><b>Tujuan penggunaan:</b> membuat satu folder di Drive pemilik dan mengunggah file produk (dokumen, spreadsheet, gambar) hanya ketika pemilik menekan tombol kirim di aplikasi.</li>
+<li><b>Yang tidak dilakukan:</b> aplikasi tidak membaca isi file dari Drive, tidak menyalin data Drive ke layanan lain, dan tidak memakai data Google untuk iklan, profiling, atau pelatihan model AI.</li>
+</ul>
+</div>
+<p>Penggunaan dan pemindahan informasi yang diterima dari Google API oleh aplikasi ini mematuhi <a href="https://developers.google.com/terms/api-services-user-data-policy">Kebijakan Data Pengguna Layanan API Google</a>, termasuk persyaratan Penggunaan Terbatas (Limited Use).</p>
+
+<h2>3. Data yang disimpan</h2>
+<ul>
+<li><b>Token akses Google</b> (refresh token) dan kredensial OAuth disimpan terenkripsi di basis data aplikasi dan hanya dipakai untuk mengunggah file atas perintah pemilik.</li>
+<li><b>Data kerja</b> yang dimasukkan pemilik dan dihasilkan aplikasi (tugas, proyek, percakapan, produk, catatan memori, laporan) disimpan di basis data aplikasi milik pemilik.</li>
+<li>Data disimpan selama pemilik tidak menghapusnya.</li>
+</ul>
+
+<h2>4. Layanan pihak ketiga</h2>
+<p>Untuk menjalankan fitur AI, isi percakapan, tugas, dan dokumen yang dikerjakan di aplikasi dikirim ke penyedia model AI (Anthropic, melalui Claude API). Bila fitur pencarian web diaktifkan, kueri pencarian dikirim ke Tavily. Aplikasi dihosting di Vercel dan menyimpan data di Neon (Postgres). Isi file dari Google Drive tidak dikirim ke layanan-layanan tersebut karena aplikasi tidak membaca file dari Drive.</p>
+
+<h2>5. Mencabut akses dan menghapus data</h2>
+<ul>
+<li>Pemilik dapat memutus koneksi Google Drive kapan saja lewat tombol <b>Putuskan</b> di Pengaturan aplikasi. Tindakan ini mencabut token di Google dan menghapusnya dari basis data.</li>
+<li>Akses juga dapat dicabut lewat halaman izin akun Google: <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+<li>File yang sudah dikirim ke Drive tetap berada di Drive pemilik dan dapat dihapus langsung di Google Drive.</li>
+<li>Permintaan penghapusan data lainnya dapat dikirim ke email di bawah.</li>
+</ul>
+
+<h2>6. Perubahan kebijakan</h2>
+<p>Kebijakan ini dapat diperbarui bila cara aplikasi memakai data berubah. Tanggal pembaruan terbaru tertera di bagian atas.</p>
+
+<h2>7. Kontak</h2>
+<p><a href="mailto:EMAIL-ANDA@contoh.com">EMAIL-ANDA@contoh.com</a></p>
+
+<h2>English summary</h2>
+<p>Adhitama Enterprise is a private, single-owner web app. Its optional Google Drive integration requests only the <code>drive.file</code> scope and uses it solely to create a folder and upload files that the owner explicitly chooses to send. The app cannot access other files in the owner's Drive, does not read Drive contents, and does not use Google user data for advertising or AI training. OAuth tokens are stored encrypted and can be revoked at any time from the app or at myaccount.google.com/permissions. Use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.</p>
+</main></body></html>
